@@ -17,6 +17,7 @@ created: 2026-11-29
 status: active
 area: life
 publish: true
+image: ./_assets/drift-bottle-share.png
 ---
 
 [[play/drift-bottle-launch|漂流瓶]]第三天的更新，這次在書桌和牆上==多放了幾樣東西==，點了都會有反應。

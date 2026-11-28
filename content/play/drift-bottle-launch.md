@@ -17,6 +17,7 @@ created: 2026-11-27
 status: active
 area: life
 publish: true
+image: ./_assets/drift-bottle-share.png
 ---
 
 ![[drift-bottle-icon.webp|漂流瓶的 App 圖示：DRIFT BOTTLE 字樣，BOTTLE 的 O 換成一個漂流瓶，下面是海浪]]
