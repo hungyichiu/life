@@ -9,6 +9,8 @@ export const SITE = {
   nameZh: '克里斯日報',
   description: '工作以外的記錄：讀過的書、想到的事、吃過喝過的店、玩過的東西、正在練的東西。',
   techSite: 'https://hungyichiu.github.io/abapnotes',
+  // GoatCounter 瀏覽統計的 site code（https://<code>.goatcounter.com）
+  goatcounter: 'hungyichiu',
 };
 
 export const SECTIONS = [
