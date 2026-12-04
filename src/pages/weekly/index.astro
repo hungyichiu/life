@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import WeeklyList from '../../components/WeeklyList.astro';
+import { WEEKLY, getArticles, getWeekly, url } from '../../lib/site';
+
+const articles = await getArticles();
+const issues = await getWeekly();
+const count = (key: string) => issues.filter((i) => i.data.topic === key).length;
+---
+<Base title={WEEKLY.name} description={WEEKLY.description} active={WEEKLY.key} issue={articles.length} issueDate={articles[0]?.data.created}>
+  <main>
+    <div class="section-head">
+      <div class="kicker">本報分版</div>
+      <h1>{WEEKLY.name}</h1>
+      <p>{WEEKLY.description}</p>
+    </div>
+    <nav class="weekly-topics" aria-label="週報主題">
+      {WEEKLY.topics.map((t) => (
+        <a href={url(`${WEEKLY.key}/${t.key}/`)}><span>{t.day}</span>{t.name}<small>{count(t.key)} 期</small></a>
+      ))}
+    </nav>
+    <p class="weekly-feed">想用 RSS 追：<a href={url(`${WEEKLY.key}/rss.xml`)}>週報版 RSS</a></p>
+    {issues.length
+      ? <WeeklyList issues={issues} />
+      : <div class="blank"><b>第一期週報還在路上</b></div>}
+  </main>
+</Base>

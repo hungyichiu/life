@@ -8,3 +8,13 @@
 - 測試 Markdown 轉換：`npm test`。
 
 需要 Node 22.23.4 以上。
+
+## 週報版（自動上稿）
+
+Gemini 每週把六個主題的新聞週報寄到 Gmail（主旨【每週晨報】）。`.github/workflows/weekly.yml` 每天台灣 13:23 跑一次：
+
+1. 向 Apps Script 網頁應用程式（`scripts/weekly/gmail-feed.gs`，網址放在 secret `WEEKLY_FEED_URL`）拿最近的週報信。
+2. `scripts/weekly/fetch.mjs` 用 Gmail 訊息 id 跳過已上稿的信，新信轉成 `weekly/<主題>/<日期>.md`。
+3. 有新文章就提交到 main，再觸發 `deploy.yml` 重新部署。
+
+週報放在 repo 的 `weekly/`，不在 vault 裡。補抓舊信：Actions 手動執行「週報自動上稿」，days 填大一點。

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch: # 週報自動上稿後由 weekly.yml 觸發
 
 permissions:
   contents: read

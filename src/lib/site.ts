@@ -21,6 +21,31 @@ export const SECTIONS = [
   { key: 'practice', name: '練功版', nav: '練功' },
 ] as const;
 
+// 週報版（Gemini 每週晨報自動上稿），文章在 weekly collection，不進頭版和主 RSS
+export const WEEKLY = {
+  key: 'weekly',
+  name: '週報版',
+  nav: '週報',
+  description: '每週請 Gemini 幫我蒐集六個我在意的主題，整理成新聞週報；信一寄到就自動上稿，沒有人工審稿。',
+  topics: [
+    { key: 'sap-coffee', name: 'SAP 與咖啡', day: '週一' },
+    { key: 'travel-drinks', name: '旅遊節慶與酒類', day: '週二' },
+    { key: 'style-tea', name: '穿搭與茶葉', day: '週三' },
+    { key: 'food-ai', name: '美食與 AI', day: '週四' },
+    { key: 'books-music', name: '書籍與音樂', day: '週五' },
+    { key: 'invest-sports', name: '投資與體育', day: '週日' },
+  ],
+};
+export type WeeklyEntry = CollectionEntry<'weekly'>;
+export const weeklyTopic = (key: string) =>
+  WEEKLY.topics.find((t) => t.key === key) ?? { key, name: key, day: '' };
+
+/** 週報，新的在前 */
+export async function getWeekly() {
+  const all = await getCollection('weekly');
+  return all.sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
+}
+
 export const MIN_FOR_WALL = 3; // 全站至少幾篇才出現剪報牆
 export const MIN_FOR_SHELF = 3; // 至少幾本書才出現書架
 

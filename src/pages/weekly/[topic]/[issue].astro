@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { WEEKLY, formatDate, getArticles, getWeekly, headlineHtml, readingMinutes, url, weeklyTopic } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const issues = await getWeekly();
+  return issues.map((entry) => {
+    const [topic, issue] = entry.id.split('/');
+    return { params: { topic, issue }, props: { entry } };
+  });
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, created } = entry.data;
+const topic = weeklyTopic(entry.data.topic);
+const articles = await getArticles();
+---
+<Base title={title} description={description} active={WEEKLY.key} issue={articles.length} issueDate={articles[0]?.data.created} article={{ published: created }}>
+  <main>
+    <article class="article weekly-article">
+      <div class="kicker"><a href={url(`${WEEKLY.key}/`)}>{WEEKLY.name}</a>．<a href={url(`${WEEKLY.key}/${topic.key}/`)}>{topic.name}</a></div>
+      <h1 class="headline" set:html={headlineHtml(title)} />
+      <div class="byline">Gemini 整理．自動上稿　｜　{formatDate(created)}　｜　{entry.data.stories ? `${entry.data.stories} 則新聞，` : ''}閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>
+      <Content />
+      <div class="end">— 完 —</div>
+      <div class="after">
+        <span>主題：<a href={url(`${WEEKLY.key}/${topic.key}/`)}>{topic.name}週報</a></span>
+        <a href={url(`${WEEKLY.key}/`)}>← 回週報版</a>
+      </div>
+    </article>
+  </main>
+</Base>
