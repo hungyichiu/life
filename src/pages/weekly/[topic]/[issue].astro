@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import WeeklySubscribe from '../../../components/WeeklySubscribe.astro';
 import { WEEKLY, formatDate, getArticles, getWeekly, headlineHtml, readingMinutes, url, weeklyTopic } from '../../../lib/site';
 
 export async function getStaticPaths() {
@@ -28,6 +29,7 @@ const articles = await getArticles();
         <span>主題：<a href={url(`${WEEKLY.key}/${topic.key}/`)}>{topic.name}週報</a></span>
         <a href={url(`${WEEKLY.key}/`)}>← 回週報版</a>
       </div>
+      <WeeklySubscribe />
     </article>
   </main>
 </Base>

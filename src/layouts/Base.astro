@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Masthead from '../components/Masthead.astro';
 import RedPen from '../components/RedPen.astro';
-import { SITE, url } from '../lib/site';
+import { SITE, WEEKLY, url } from '../lib/site';
 
 interface Props {
   title?: string;
@@ -30,6 +30,8 @@ const ogImage = new URL(url('og-image.png'), Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('rss.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}．${WEEKLY.name}`} href={url(`${WEEKLY.key}/rss.xml`)} />
+    <meta name="follow.it-verification-code" content="pZG1XgyudYTLMF0UrWNW" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:type" content={article ? 'article' : 'website'} />

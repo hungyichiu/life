@@ -1,0 +1,23 @@
+---
+import { WEEKLY, url } from '../lib/site';
+
+interface Props {
+  showRssFallback?: boolean;
+}
+const { showRssFallback = false } = Astro.props;
+const action = WEEKLY.subscribeAction.trim();
+const rssUrl = url(`${WEEKLY.key}/rss.xml`);
+---
+{action ? (
+  <aside class="weekly-sub" aria-label="訂閱週報">
+    <div class="kicker">免費訂報</div>
+    <p class="weekly-sub-lead">週報一上稿就寄到信箱，不用自己記得回來翻。</p>
+    <form class="weekly-sub-form" action={action} method="post" target="_blank">
+      <input type="email" name="email" placeholder="your@email.com" autocomplete="email" required aria-label="Email 信箱" />
+      <button type="submit">訂閱週報</button>
+    </form>
+    <p class="weekly-sub-note">由 follow.it 讀取 <a href={rssUrl}>週報版 RSS</a> 自動寄信，隨時可退訂。</p>
+  </aside>
+) : showRssFallback ? (
+  <p class="weekly-feed">想用 RSS 追：<a href={rssUrl}>週報版 RSS</a></p>
+) : null}

@@ -27,6 +27,8 @@ export const WEEKLY = {
   name: '週報版',
   nav: '週報',
   description: '每週請 Gemini 幫我蒐集六個我在意的主題，整理成新聞週報；信一寄到就自動上稿，沒有人工審稿。',
+  // follow.it 訂閱表單的 action 網址（在 follow.it 匯入 weekly/rss.xml 後取得，填上即顯示 Email 訂閱框）
+  subscribeAction: 'https://api.follow.it/subscription-form/ZTFMOFRib210Z0tMeTVjRVJSWHpIS1dobVVHaUFYNEJuS0xMQ1dkOEpHWVZpY0NIODNxQzFhSW0rajF4eStFWjVOZ0h2ZzhOL3EwTHh4aGVrSExnbTgvenV0b0lneFN0aEQ2ZTI3K01JTFlRUmxuYkhHU1AxQVFNSHFUU1FRRmV8TFd5VEkwcnBzM1pld3c0WEZ0akJSeGZpT29RVy9rZTNoeDNxdXFRekN5bz0=/8',
   topics: [
     { key: 'sap-coffee', name: 'SAP 與咖啡', day: '週一' },
     { key: 'travel-drinks', name: '旅遊節慶與酒類', day: '週二' },
