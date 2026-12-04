@@ -20,4 +20,18 @@ const life = defineCollection({
   }),
 });
 
-export const collections = { life };
+// 週報版：Gemini 每週晨報信件自動轉出來的文章，放在 repo 的 weekly/（不在 vault 裡）
+const weekly = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: process.env.WEEKLY_CONTENT ?? './weekly' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    created: z.coerce.date(),
+    topic: z.string(),
+    range: z.string().optional(),
+    stories: z.number().optional(),
+    source_id: z.string(),
+  }),
+});
+
+export const collections = { life, weekly };

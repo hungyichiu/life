@@ -1,0 +1,49 @@
+name: 週報自動上稿
+
+on:
+  schedule:
+    - cron: '23 5 * * *' # 每天台灣 13:23（Gemini 週報約 11:00 寄出）
+  push: # 改到上稿流程本身時也跑一次（第一次合併就會上稿今天這批）
+    branches: [main]
+    paths: ['.github/workflows/weekly.yml', 'scripts/weekly/**']
+  workflow_dispatch:
+    inputs:
+      days:
+        description: '往回抓幾天的信'
+        default: '30'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 抓新週報
+        env:
+          WEEKLY_FEED_URL: ${{ secrets.WEEKLY_FEED_URL }}
+        run: |
+          if [ -z "$WEEKLY_FEED_URL" ]; then echo "::warning::還沒設定 WEEKLY_FEED_URL"; exit 0; fi
+          node scripts/weekly/fetch.mjs --days "${{ inputs.days || '30' }}"
+      - name: 有新週報就提交並重新部署
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add weekly
+          if git diff --cached --quiet; then echo "沒有新週報"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "週報：自動上稿 $(git diff --cached --name-only | wc -l) 篇"
+          git push
+          gh workflow run deploy.yml --ref main

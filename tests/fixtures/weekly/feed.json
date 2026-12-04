@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "id": "fixture-1",
+   "subject": "【每週晨報】週一：SAP 與咖啡焦點週報",
+   "date": "2026-12-04T03:01:24Z",
+   "html": "<div style=\"font-family:sans-serif\">\r\n  <h2 style=\"color:#0b57d0\">【每週晨報】週一：SAP 與咖啡焦點週報</h2>\r\n  <p style=\"color:#666\">本期內容精選自 SAP News Center、Daily Coffee News（2026/11/27–12/04）。</p>\r\n  <h3 style=\"color:#0056b3\">一、 SAP 企業軟體重點動態</h3>\r\n  <div style=\"margin-bottom:16px\">\r\n    <h4 style=\"margin:0\">1. How AI Is Reshaping the SAP S/4HANA Journey（AI 如何重塑 SAP S/4HANA 遷移之路）</h4>\r\n    <p><strong>一句話摘要：</strong> SAP 說明如何把 AI 遷移助手嵌入 S/4HANA 遷移流程。</p>\r\n    <p><strong>為什麼重要：</strong> 面對 2027/2030 年 ECC 維護期限壓力。</p>\r\n    <p><strong>來源連結：</strong> <a href=\"https://www.google.com/url?q=https://news.sap.com/2026/12/how-ai-reshapes-sap-s4hana-migration/&amp;source=gmail&amp;ust=1&amp;sa=E\">SAP News Center</a></p>\r\n  </div>\r\n  <h3 style=\"color:#795548\">二、 咖啡產業與文化焦點</h3>\r\n  <div>\r\n    <h4>1. Coffee Prices Mixed as Arabica Consolidates（阿拉比卡止跌盤整）</h4>\r\n    <p><strong>一句話摘要：</strong> ICE 3 月阿拉比卡期貨收漲 1.95%，*庫存* 回升。</p>\r\n    <p><strong>為什麼重要：</strong> 供應回補。</p>\r\n    <p><strong>來源連結：</strong> <a href=\"https://www.google.com/url?q=https://www.nasdaq.com/articles/coffee-prices-mixed-arabica-consolidates&amp;source=gmail\">Nasdaq / Barchart</a></p>\r\n  </div>\r\n  <div style=\"margin-top:28px\">\r\n    <h3 style=\"margin:0\">三、 本週全盤核心摘要</h3>\r\n    <p>\r\n      本週 SAP 生態系全面圍繞「AI 代理落地與組織治理重構」推進。<br><br>\r\n      咖啡產業則呈現「短線庫存回補、長線氣候與合規承壓」的格局。\r\n    </p>\r\n  </div>\r\n</div>"
+  },
+  {
+   "id": "fixture-2",
+   "subject": "【每週晨報】週三：穿著搭配與茶葉焦點週報",
+   "date": "2026-11-25T23:30:00Z",
+   "html": "<div style=\"font-family:sans-serif\">\r\n  <h2 style=\"color:#0b57d0\">【每週晨報】週一：穿著搭配與茶葉焦點週報</h2>\r\n  <p style=\"color:#666\">本期內容精選自 SAP News Center、Daily Coffee News（2026/11/27–12/04）。</p>\r\n  <h3 style=\"color:#0056b3\">一、 SAP 企業軟體重點動態</h3>\r\n  <div style=\"margin-bottom:16px\">\r\n    <h4 style=\"margin:0\">1. How AI Is Reshaping the SAP S/4HANA Journey（AI 如何重塑 SAP S/4HANA 遷移之路）</h4>\r\n    <p><strong>一句話摘要：</strong> SAP 說明如何把 AI 遷移助手嵌入 S/4HANA 遷移流程。</p>\r\n    <p><strong>為什麼重要：</strong> 面對 2027/2030 年 ECC 維護期限壓力。</p>\r\n    <p><strong>來源連結：</strong> <a href=\"https://www.google.com/url?q=https://news.sap.com/2026/12/how-ai-reshapes-sap-s4hana-migration/&amp;source=gmail&amp;ust=1&amp;sa=E\">SAP News Center</a></p>\r\n  </div>\r\n  <h3 style=\"color:#795548\">二、 咖啡產業與文化焦點</h3>\r\n  <div>\r\n    <h4>1. Coffee Prices Mixed as Arabica Consolidates（阿拉比卡止跌盤整）</h4>\r\n    <p><strong>一句話摘要：</strong> ICE 3 月阿拉比卡期貨收漲 1.95%，*庫存* 回升。</p>\r\n    <p><strong>為什麼重要：</strong> 供應回補。</p>\r\n    <p><strong>來源連結：</strong> <a href=\"https://www.google.com/url?q=https://www.nasdaq.com/articles/coffee-prices-mixed-arabica-consolidates&amp;source=gmail\">Nasdaq / Barchart</a></p>\r\n  </div>\r\n  <div style=\"margin-top:28px\">\r\n    <h3 style=\"margin:0\">三、 本週全盤核心摘要</h3>\r\n    <p>\r\n      本週 SAP 生態系全面圍繞「AI 代理落地與組織治理重構」推進。<br><br>\r\n      咖啡產業則呈現「短線庫存回補、長線氣候與合規承壓」的格局。\r\n    </p>\r\n  </div>\r\n</div>"
+  }
+ ]
+}

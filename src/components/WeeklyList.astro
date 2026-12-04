@@ -1,0 +1,17 @@
+---
+import { WEEKLY, formatDate, url, weeklyTopic, type WeeklyEntry } from '../lib/site';
+
+interface Props { issues: WeeklyEntry[]; showTopic?: boolean }
+const { issues, showTopic = true } = Astro.props;
+---
+<ul class="index">
+  {issues.map((i) => (
+    <li>
+      <a href={url(`${WEEKLY.key}/${i.id}/`)}>
+        <span class="date">{formatDate(i.data.created)}{showTopic && <>　｜　{weeklyTopic(i.data.topic).name}</>}</span>
+        <h2>{i.data.title}</h2>
+        {i.data.description && <p>{i.data.description}</p>}
+      </a>
+    </li>
+  ))}
+</ul>
