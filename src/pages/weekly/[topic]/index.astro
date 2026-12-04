@@ -10,11 +10,11 @@ const { topic } = Astro.props;
 const articles = await getArticles();
 const issues = (await getWeekly()).filter((i) => i.data.topic === topic.key);
 ---
-<Base title={`${topic.name}週報`} description={`${WEEKLY.name}：${topic.name}，Gemini 每${topic.day.slice(1)}整理一期，自動上稿。`} active={WEEKLY.key} issue={articles.length} issueDate={articles[0]?.data.created}>
+<Base title={`${topic.name}${/[A-Za-z]$/.test(topic.name) ? ' ' : ''}週報`} description={`${WEEKLY.name}：${topic.name}，Gemini 每${topic.day.slice(1)}整理一期，自動上稿。`} active={WEEKLY.key} issue={articles.length} issueDate={articles[0]?.data.created}>
   <main>
     <div class="section-head">
       <div class="kicker"><a href={url(`${WEEKLY.key}/`)}>{WEEKLY.name}</a></div>
-      <h1>{topic.name}週報</h1>
+      <h1>{topic.name}{/[A-Za-z]$/.test(topic.name) ? ' ' : ''}週報</h1>
       <p>Gemini 每{topic.day.slice(1)}整理一期，自動上稿。</p>
     </div>
     {issues.length

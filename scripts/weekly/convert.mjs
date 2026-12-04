@@ -105,7 +105,7 @@ export function convert(mail) {
     }
   }
 
-  const title = `${topic.name}週報：${range || date.replaceAll('-', '/')}`;
+  const title = `${topic.name}${/[A-Za-z]$/.test(topic.name) ? ' ' : ''}週報：${range || date.replaceAll('-', '/')}`;
   const plain = (s) => s.replace(/\*\*|\\|\[|\]\(<[^>]*>\)/g, '');
   let description = plain(summary[0] ?? '').trim();
   if (description.length > 140) description = description.slice(0, 138).replace(/[，、；。]?[^，、；。]*$/, '') + '…';
