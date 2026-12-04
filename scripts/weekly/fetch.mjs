@@ -7,6 +7,8 @@ import { convert } from './convert.mjs';
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const OUT = 'weekly';
+// 從這天（台灣日期）起寄出的週報才上稿；更早的不補（Chris 2026-12-04 決定）
+const SINCE = opt('--since') ?? '2026-12-04';
 
 let feed;
 if (opt('--file')) {
@@ -35,6 +37,7 @@ let added = 0;
 for (const mail of (feed.items ?? []).sort((a, b) => a.date.localeCompare(b.date))) {
   if (seen.has(mail.id)) continue;
   const post = convert(mail);
+  if (post.date < SINCE) continue;
   let file = path.join(OUT, post.path);
   for (let n = 2; fs.existsSync(file); n++) file = path.join(OUT, post.path.replace(/\.md$/, `-${n}.md`));
   fs.mkdirSync(path.dirname(file), { recursive: true });

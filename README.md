@@ -17,4 +17,4 @@ Gemini 每週把六個主題的新聞週報寄到 Gmail（主旨【每週晨報�
 2. `scripts/weekly/fetch.mjs` 用 Gmail 訊息 id 跳過已上稿的信，新信轉成 `weekly/<主題>/<日期>.md`。
 3. 有新文章就提交到 main，再觸發 `deploy.yml` 重新部署。
 
-週報放在 repo 的 `weekly/`，不在 vault 裡。補抓舊信：Actions 手動執行「週報自動上稿」，days 填大一點。
+週報放在 repo 的 `weekly/`，不在 vault 裡。只上稿 2026-12-04 起的週報（`fetch.mjs` 的 `SINCE`），更早的不補。
