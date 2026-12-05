@@ -13,6 +13,13 @@ export const SITE = {
   goatcounter: 'hungyichiu',
 };
 
+// 讀者服務專線（右下角聊天框）。沒有 endpoint 就只用站內關鍵字回答，不接 AI；
+// 在 repo 的 Actions Variables 設 CHAT_ENDPOINT（Cloudflare Worker 網址，見 worker/README.md）就改由 AI 回答，
+// 連不上時自動退回關鍵字版。
+export const CHAT = {
+  endpoint: import.meta.env.PUBLIC_CHAT_ENDPOINT ?? '',
+};
+
 export const SECTIONS = [
   { key: 'read', name: '讀書版', nav: '讀書' },
   { key: 'think', name: '胡思亂想版', nav: '胡思亂想' },

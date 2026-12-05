@@ -218,3 +218,110 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .weekly-sub .weekly-sub-note{font-size:13px;color:var(--muted);margin:0}
 .weekly-article h3{margin-top:1.6em}
 .weekly-article .kicker a,.section-head .kicker a{text-decoration:none;color:inherit}
+
+/* ===== 讀者服務專線（聊天框） ===== */
+.chat{position:fixed;right:18px;bottom:18px;z-index:50;font-size:15px}
+.chat-fab{font:inherit;font-weight:700;letter-spacing:.08em;cursor:pointer;
+  background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:9px 16px;
+  box-shadow:3px 3px 0 var(--red);transition:transform .15s}
+.chat-fab:hover{transform:translate(-1px,-1px)}
+.chat.open .chat-fab{display:none}
+.chat-panel{width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 40px));
+  display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--ink);
+  box-shadow:5px 5px 0 var(--hair)}
+.chat-head{display:flex;justify-content:space-between;align-items:center;
+  border-bottom:3px double var(--rule);padding:8px 12px}
+.chat-head strong{font-family:"Playfair Display","Noto Serif TC",serif;font-size:18px;letter-spacing:.1em}
+.chat-head small{display:block;color:var(--muted);font-size:12px;letter-spacing:.1em}
+.chat-close{font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;font-size:18px}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:88%;padding:7px 11px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.chat-msg.assistant{align-self:flex-start;border:1px solid var(--hair);border-left:3px solid var(--red);
+  font-family:"Iansui","Noto Serif TC",serif}
+.chat-msg.user{align-self:flex-end;background:var(--ink);color:var(--paper)}
+.chat-msg ul{margin:6px 0 0;padding-left:1.2em;white-space:normal}
+.chat-msg a{color:var(--red)}
+.chat-msg.typing{color:var(--muted);font-style:italic}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.chat-chips button{font:inherit;font-size:13px;cursor:pointer;background:none;color:var(--ink);
+  border:1px dashed var(--ink);padding:3px 9px}
+.chat-chips button:hover{border-style:solid}
+.chat-form{display:flex;border-top:1px solid var(--rule)}
+.chat-form input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:0;background:transparent;color:var(--ink)}
+.chat-form input:focus{outline:2px solid var(--red);outline-offset:-2px}
+.chat-form button{font:inherit;font-weight:700;cursor:pointer;border:0;border-left:1px solid var(--rule);
+  background:var(--ink);color:var(--paper);padding:0 14px}
+.chat-note{margin:0;padding:4px 12px 6px;font-size:11px;color:var(--muted);text-align:center}
+@media print{.chat{display:none}}
+
+/* ===== 實習記者客串（畫面底下經過） ===== */
+.cameo{position:fixed;left:0;right:0;bottom:0;height:220px;z-index:40;pointer-events:none;overflow:hidden}
+.cameo-actor{position:absolute;bottom:4px;left:0;will-change:transform}
+.cameo-figs{display:flex;align-items:flex-end;transform-origin:bottom center}
+.cameo.flip .cameo-figs{transform:scaleX(-1)}
+
+/* 角色圖（Gemini 畫）：三格，f1／f2 在移動或忙碌時輪流，f3 是打招呼 */
+.spr{display:none;position:relative;height:var(--h)}
+.spr img{display:block;height:var(--h);width:auto;visibility:hidden;filter:drop-shadow(0 0 1.5px var(--paper))}
+.spr img+img{position:absolute;left:0;bottom:0}
+.spr .f1{visibility:visible}
+.cameo.moving .spr .f1,.cameo.thinking .spr .f1{animation:cameo-frame-a var(--busy) steps(1) infinite}
+.cameo.moving .spr .f2,.cameo.thinking .spr .f2{animation:cameo-frame-b var(--busy) steps(1) infinite}
+.cameo.greet .spr img{visibility:hidden;animation:none}
+.cameo.greet .spr .f3{visibility:visible}
+@keyframes cameo-frame-a{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
+.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:cameo-rumble .5s steps(2) infinite}
+@keyframes cameo-rumble{50%{transform:translateY(-1px)}}
+
+/* 哪個場景顯示哪些角色 */
+.cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="chase2"] .spr-bull,.cameo[data-mode="chase3"] .spr-bull2,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
+.cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,
+.cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
+.cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap{display:block}
+.cameo[data-mode="deadline"] .spr-editor{margin-right:14px;order:-1}
+
+/* 原地場景：從底下升上來 */
+.cameo[data-mode="review"] .cameo-actor,.cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="desk2"] .cameo-actor,
+.cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,
+.cameo[data-mode="nap"] .cameo-actor{bottom:-130px;transition:bottom .5s ease-out}
+.cameo.rise .cameo-actor{bottom:4px!important}
+/* 淡入淡出出場 */
+.cameo.fading.fading .cameo-actor{opacity:0;bottom:4px;transition:opacity .6s}
+.cameo.fading.fading.fade-in .cameo-actor{opacity:1}
+
+/* 資深攝影舉相機時閃一下 */
+.spr-photog::after{content:"";position:absolute;right:-6px;top:14px;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(#fffbe0 30%,rgba(255,240,170,0) 70%);opacity:0;pointer-events:none}
+.cameo.greet .spr-photog::after{animation:cameo-flash 1.2s steps(1) 3}
+@keyframes cameo-flash{0%{opacity:1}30%{opacity:0}}
+
+/* 對話泡泡 */
+.cameo-say{position:absolute;bottom:calc(100% - 4px);left:30px;opacity:0;transform:translateY(6px);
+  transition:opacity .25s,transform .25s;pointer-events:none}
+.cameo[data-mode^="chase"] .cameo-say,.cameo[data-mode="deadline"] .cameo-say{left:90px}
+.cameo.rtl[data-mode^="chase"] .cameo-say,.cameo.rtl[data-mode="deadline"] .cameo-say{left:0}
+.cameo[data-mode="walk"] .cameo-say{left:60px}
+.cameo.rtl[data-mode="walk"] .cameo-say{left:0}
+.cameo.greet .cameo-say,.cameo.talk .cameo-say{opacity:1;transform:none;pointer-events:auto}
+.cameo-bubble{font:inherit;font-family:"Iansui","Noto Serif TC",serif;font-size:14px;line-height:1.5;
+  width:max-content;max-width:210px;text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);
+  border:1.5px solid var(--ink);padding:6px 10px;position:relative;box-shadow:2px 2px 0 var(--hair)}
+.cameo-bubble::after{content:"";position:absolute;left:14px;bottom:-9px;border:5px solid transparent;
+  border-top-color:var(--ink);border-width:8px 5px 0}
+.cameo-close{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;
+  font-size:11px;line-height:1;cursor:pointer;background:var(--paper);color:var(--muted);
+  border:1px solid var(--muted);padding:0}
+
+@media (max-width:600px){
+  .cameo-figs{scale:.8}
+  .cameo-say{left:16px}
+  .cameo-bubble{font-size:13px;max-width:180px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cameo-actor{opacity:0;transition:opacity .4s}
+  .cameo.fade-in .cameo-actor{opacity:1}
+  .cameo.thinking .spr img,.cameo .tail,.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:none}
+  .cameo.greet .spr-photog::after{animation:none}
+}
+@media print{.cameo{display:none}}

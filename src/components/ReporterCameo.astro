@@ -1,0 +1,286 @@
+---
+import { url } from '../lib/site';
+// 實習記者客串：讀者停下來看文章時，偶爾從畫面底下經過（抓著外套跑過去，或開老爺車慢慢開過去），
+// 停在讀者面前掀帽子打招呼，說一句話再離開。點他說的話會打開讀者服務專線；按 ✕ 後 24 小時內不再出現。
+---
+<div class="cameo" id="cameo" hidden aria-hidden="true">
+  <div class="cameo-actor" id="cameoActor">
+    <div class="cameo-say">
+      <button type="button" class="cameo-bubble" id="cameoBubble" tabindex="-1"></button>
+      <button type="button" class="cameo-close" id="cameoClose" tabindex="-1" title="今天先別出現">✕</button>
+    </div>
+    <div class="cameo-figs">
+      <!-- 被狗追：柯基追著記者跑（一路跑過去不停） -->
+      <div class="spr spr-corgi" data-in="chase" style="--h:100px;--busy:.3s">
+        <img class="f1" src={url('cameo/corgi-1.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/corgi-2.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/corgi-3.webp')} width="123" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 被狗追：鬥牛犬版 -->
+      <div class="spr spr-bull" data-in="chase2" style="--h:100px;--busy:.3s">
+        <img class="f1" src={url('cameo/bull-1.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/bull-2.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/bull-3.webp')} width="123" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 被狗追：鬥牛犬版，跑到帽子飛掉 -->
+      <div class="spr spr-bull2" data-in="chase3" style="--h:100px;--busy:.3s">
+        <img class="f1" src={url('cameo/bull2-1.webp')} width="122" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/bull2-2.webp')} width="122" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/bull2-3.webp')} width="122" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 遛狗：牽著臘腸狗散步，停下來掀帽子 -->
+      <div class="spr spr-walk" data-in="walk" style="--h:100px;--busy:.5s">
+        <img class="f1" src={url('cameo/walk-1.webp')} width="121" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/walk-2.webp')} width="121" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/walk-3.webp')} width="121" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 實習記者跑步兩格、掀帽子 -->
+      <div class="spr spr-intern" data-in="run deadline" style="--h:100px;--busy:.36s">
+        <img class="f1" src={url('cameo/intern-1.webp')} width="65" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/intern-2.webp')} width="65" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/intern-3.webp')} width="65" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 主編追稿兩格、雙手抱胸 -->
+      <div class="spr spr-editor" data-in="deadline" style="--h:102px;--busy:.36s">
+        <img class="f1" src={url('cameo/editor-1.webp')} width="68" height="102" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/editor-2.webp')} width="68" height="102" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/editor-3.webp')} width="68" height="102" alt="" loading="lazy" />
+      </div>
+      <!-- 資深攝影看稿、扶額、舉相機 -->
+      <div class="spr spr-photog" data-in="review" style="--h:104px;--busy:2.4s">
+        <img class="f1" src={url('cameo/photog-1.webp')} width="54" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/photog-2.webp')} width="54" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/photog-3.webp')} width="54" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 開老爺車兩種表情、從車窗掀帽子 -->
+      <div class="spr spr-car" data-in="car" style="--h:96px;--busy:2.4s">
+        <img class="f1" src={url('cameo/car-1.webp')} width="89" height="96" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/car-2.webp')} width="89" height="96" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/car-3.webp')} width="89" height="96" alt="" loading="lazy" />
+      </div>
+      <!-- 老爺車（斜前方、車頭朝左）兩種表情、掀帽子 -->
+      <div class="spr spr-car2" data-in="car2" style="--h:100px;--busy:2.4s">
+        <img class="f1" src={url('cameo/car2-1.webp')} width="88" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/car2-2.webp')} width="88" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/car2-3.webp')} width="88" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 老爺車（斜前方、車頭朝左）微笑、皺眉、掀帽子 -->
+      <div class="spr spr-car3" data-in="car3" style="--h:100px;--busy:2.4s">
+        <img class="f1" src={url('cameo/car3-1.webp')} width="95" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/car3-2.webp')} width="95" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/car3-3.webp')} width="95" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 辦公桌（側面）抓頭、托腮、揮手 -->
+      <div class="spr spr-desk" data-in="desk" style="--h:104px;--busy:1.4s">
+        <img class="f1" src={url('cameo/desk-1.webp')} width="83" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/desk-2.webp')} width="83" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/desk-3.webp')} width="83" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 辦公桌（正面）抓頭、托腮、揮手 -->
+      <div class="spr spr-desk2" data-in="desk2" style="--h:108px;--busy:1.4s">
+        <img class="f1" src={url('cameo/desk2-1.webp')} width="80" height="108" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/desk2-2.webp')} width="80" height="108" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/desk2-3.webp')} width="80" height="108" alt="" loading="lazy" />
+      </div>
+      <!-- 大吃扒飯、嚼、塞滿抬頭（碗越疊越高） -->
+      <div class="spr spr-eat" data-in="eat" style="--h:112px;--busy:.5s">
+        <img class="f1" src={url('cameo/eat-1.webp')} width="88" height="112" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/eat-2.webp')} width="88" height="112" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/eat-3.webp')} width="88" height="112" alt="" loading="lazy" />
+      </div>
+      <!-- 月底白飯配水：發呆、嘆氣、苦笑 -->
+      <div class="spr spr-broke" data-in="broke" style="--h:108px;--busy:2.2s">
+        <img class="f1" src={url('cameo/broke-1.webp')} width="82" height="108" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/broke-2.webp')} width="82" height="108" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/broke-3.webp')} width="82" height="108" alt="" loading="lazy" />
+      </div>
+      <!-- 狂拍照：對焦、閃光、比讚 -->
+      <div class="spr spr-photo" data-in="photo" style="--h:104px;--busy:.6s">
+        <img class="f1" src={url('cameo/photo-1.webp')} width="80" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/photo-2.webp')} width="80" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/photo-3.webp')} width="80" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 午睡：打呼、流口水、驚醒 -->
+      <div class="spr spr-nap" data-in="nap" style="--h:106px;--busy:1.8s">
+        <img class="f1" src={url('cameo/nap-1.webp')} width="87" height="106" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/nap-2.webp')} width="87" height="106" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/nap-3.webp')} width="87" height="106" alt="" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const cameo = document.getElementById('cameo')!;
+  const actor = document.getElementById('cameoActor')!;
+  const bubble = document.getElementById('cameoBubble')!;
+  const OFF = 'chris-daily-cameo-off';
+  const LINES = [
+    '早安！這篇讀得還順嗎？',
+    '記者趕稿中，先跟你打聲招呼！',
+    '有想找的文章，點我問問看。',
+    '要不要聊聊咖啡？我剛買了一包新豆子。',
+    '漂流瓶今天開窗了嗎？',
+    '主編說要多跟讀者互動……嗨！',
+    '這期快截稿了，先走一步！',
+    '迷路中，請問印刷廠怎麼走？',
+  ];
+  // 各場景專屬台詞，其他場景用 LINES
+  // 原地升上來的場景；其他是從左邊經過畫面
+  const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+  const STATIC = ['desk', 'desk2', 'eat', 'broke', 'photo', 'nap', 'review'];
+  const MODE_LINES: Record<string, string[]> = {
+    eat: ['（嘴裡塞滿）唔……歡迎光臨！', '這家好吃，等我寫進吃喝版。', '第六碗了，主編說可以報公帳。'],
+    broke: ['月底了……白飯配水也是一餐。', '稿費還沒下來，先吃白飯。', '（小聲）讀者可以請我喝杯咖啡嗎？'],
+    deadline: ['主編在後面，我先跑了！', '（主編）稿子呢？', '記者：截稿日是今天？……是今天。'],
+    review: ['（資深攝影）這篇稿子……我先拍張照存證。', '（資深攝影）來，讀者看這邊。', '（資深攝影）這標題誰下的？'],
+    walk: ['帶狗出來散步，順便跑新聞。', '牠叫截稿，因為牠一直追著我。', '早安！牠比我還愛出門。'],
+    chase2: ['記者正在被狗追！先走一步！', '這隻不是來玩的！', '救命！不對，歡迎光臨！'],
+    chase3: ['我的帽子！算了先跑！', '記者正在被狗追！先走一步！', '帽子送你了！'],
+    chase: ['記者正在被狗追！先走一步！', '牠只是想跟我玩……吧？', '救命！不對，歡迎光臨！'],
+    photo: ['來，看這邊！笑一個！', '這張可以上頭版。', '記者的相機……啊，沒電了。'],
+    nap: ['（驚醒）我沒有在睡！', '記者午睡中，請勿打擾……啊，是讀者。', '截稿日是今天？'],
+    car2: ['記者迷路了，但堅持不開導航。', '這台老爺車比我還資深。', '借過借過，趕截稿！'],
+    car3: ['記者迷路了，但堅持不開導航。', '去買咖啡豆，預算已爆，順路打個招呼！', '這台老爺車比我還資深。'],
+    car: ['記者迷路了，但堅持不開導航。', '去買咖啡豆，預算已爆，順路打個招呼！', '這台老爺車比我還資深。'],
+    run: ['記者還在路上！', '記者說快寫好了，上次也這樣說。', '記者：截稿日是今天？'],
+    desk2: ['記者：這支程式誰寫的？……喔，是我。', '標題想了一小時還是想不出來。', '啊，有讀者！你覺得下一篇寫什麼好？'],
+    desk: ['記者：這支程式誰寫的？……喔，是我。', '記者正在「再確認一下」。', '這篇稿子卡住了……你有什麼想看的嗎？', '標題想了一小時還是想不出來。', '啊，有讀者！你覺得下一篇寫什麼好？'],
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  let shown = 0;
+  const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
+  let dueAt = Date.now() + 20000 + Math.random() * 20000;
+  let lastScroll = Date.now();
+  let chatOpen = false;
+  let running = false;
+  let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
+  // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／desk／desk2／eat／broke／photo／nap 可以立刻叫記者出場（預覽用）
+  const forced = new URLSearchParams(location.search).get('cameo');
+  if (forced) { dismissed = false; dueAt = 0; lastScroll = 0; }
+
+  addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive: true });
+  document.addEventListener('chat:opened', () => { chatOpen = true; });
+  document.getElementById('chatClose')?.addEventListener('click', () => { chatOpen = false; });
+
+  function move(from: number, to: number, ms: number) {
+    const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
+      duration: ms, easing: 'linear', fill: 'forwards',
+    });
+    return anim.finished;
+  }
+
+  async function perform() {
+    running = true;
+    // 吃喝版的文章，飯桌出場機會高一點
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
+    const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
+    cameo.dataset.mode = mode;
+    // 圖是 lazy 載入，出場前先把這個場景的圖載好，免得跑到一半才冒出來
+    const imgs = [...cameo.querySelectorAll<HTMLImageElement>('.spr')]
+      .filter((el) => el.dataset.in!.split(' ').includes(mode))
+      .flatMap((el) => [...el.querySelectorAll('img')]);
+    imgs.forEach((i) => { i.loading = 'eager'; });
+    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    cameo.hidden = false;
+    actor.getAnimations().forEach((a) => a.cancel()); // 清掉上一輪停在終點的位移
+    void actor.offsetWidth; // 先排版一次，升上來的動畫才會播
+    const w = innerWidth;
+    const actorW = actor.getBoundingClientRect().width;
+    // 停在讀者正前方偏左，避開右下角的讀者服務專線按鈕
+    // 停的位置隨機（手機偏左），不擋到右下角的讀者服務專線按鈕
+    const [lo, hi] = w < 600 ? [0.03, 0.3] : [0.12, 0.5];
+    const stopX = Math.round(Math.min(w * (lo + Math.random() * (hi - lo)), w - actorW - 190));
+    // 經過型場景一半機會從右邊往左（圖左右翻轉）
+    const rtl = !STATIC.includes(mode) && Math.random() < 0.5;
+    cameo.classList.toggle('rtl', rtl);
+    // 車頭朝左的老爺車：往右開才翻轉
+    const facesLeft = mode === 'car2' || mode === 'car3';
+    cameo.classList.toggle('flip', rtl !== facesLeft);
+    const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
+    const speed = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
+    // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
+    const lines = MODE_LINES[mode] && (mode === 'review' || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
+    bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+
+    // 出場方式也隨機：原地場景一半升上來、一半淡入；經過型場景偶爾直接在停點淡入，打完招呼再跑走
+    const fadeIn = reduce || (!mode.startsWith('chase') && Math.random() < (STATIC.includes(mode) ? 0.5 : 0.25));
+    cameo.classList.toggle('fading', fadeIn);
+    void actor.offsetWidth;
+
+    if (STATIC.includes(mode)) {
+      // 升上來或淡入，忙一陣子（抓頭苦思／大吃大喝），再抬頭打招呼
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add(fadeIn ? 'fade-in' : 'rise', 'thinking');
+      await wait(3200);
+      cameo.classList.remove('thinking');
+      cameo.classList.add('greet');
+      await wait(5000);
+      cameo.classList.remove('greet', 'rise', 'fade-in');
+      await wait(600);
+    } else if (mode.startsWith('chase') && !reduce) {
+      // 被狗追：停不下來，一路跑過去，經過時邊跑邊喊
+      cameo.classList.add('moving');
+      const total = Math.abs(exit - enter) / speed;
+      const talk = window.setTimeout(() => cameo.classList.add('talk'), total * 0.2);
+      const hush = window.setTimeout(() => cameo.classList.remove('talk'), total * 0.85);
+      await move(enter, exit, total);
+      clearTimeout(talk); clearTimeout(hush);
+      cameo.classList.remove('moving', 'talk');
+    } else if (fadeIn) {
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add('fade-in', 'greet');
+      await wait(5000);
+      cameo.classList.remove('greet');
+      if (reduce) {
+        cameo.classList.remove('fade-in');
+        await wait(600);
+      } else {
+        cameo.classList.remove('fading');
+        cameo.classList.add('moving');
+        await move(stopX, exit, Math.abs(exit - stopX) / speed);
+        cameo.classList.remove('moving', 'fade-in');
+      }
+    } else if (reduce) {
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add('fade-in', 'greet');
+      await wait(5000);
+      cameo.classList.remove('fade-in', 'greet');
+      await wait(400);
+    } else {
+      cameo.classList.add('moving');
+      await move(enter, stopX, Math.abs(stopX - enter) / speed);
+      cameo.classList.remove('moving');
+      cameo.classList.add('greet');
+      await wait(5000);
+      cameo.classList.remove('greet');
+      if (dismissed) await wait(150);
+      cameo.classList.add('moving');
+      await move(stopX, exit, Math.abs(exit - stopX) / (dismissed ? speed * 3 : speed));
+      cameo.classList.remove('moving');
+    }
+    cameo.hidden = true;
+    shown++;
+    dueAt = Date.now() + 150000 + Math.random() * 90000;
+    running = false;
+  }
+
+  // 每 2 秒看一次：到時間、讀者停下來 4 秒以上、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
+  setInterval(() => {
+    if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
+    if (Date.now() < dueAt || Date.now() - lastScroll < 4000) return;
+    perform();
+  }, 2000);
+
+  bubble.addEventListener('click', () => {
+    cameo.classList.remove('greet');
+    document.dispatchEvent(new Event('chat:open'));
+  });
+  document.getElementById('cameoClose')!.addEventListener('click', () => {
+    dismissed = true;
+    localStorage.setItem(OFF, String(Date.now() + 24 * 3600 * 1000));
+    cameo.classList.remove('greet');
+  });
+</script>
