@@ -260,6 +260,12 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo-figs{display:flex;align-items:flex-end;transform-origin:bottom center}
 .cameo.flip .cameo-figs{transform:scaleX(-1)}
 
+/* 段落之間演出：撐開一塊空間，記者跟著文章捲動 */
+.cameo-slot{position:relative;height:0;overflow:hidden;transition:height .5s ease}
+.cameo-slot.open{height:180px}
+.cameo.inline{position:absolute;inset:0;height:auto;z-index:auto}
+@media (prefers-reduced-motion:reduce){.cameo-slot{transition:none}}
+
 /* 角色圖（Gemini 畫）：三格，f1／f2 在移動或忙碌時輪流，f3 是打招呼 */
 .spr{display:none;position:relative;height:var(--h)}
 .spr img{display:block;height:var(--h);width:auto;visibility:hidden;filter:drop-shadow(0 0 1.5px var(--paper))}
