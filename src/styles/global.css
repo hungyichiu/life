@@ -257,7 +257,33 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 /* ===== 實習記者客串（畫面底下經過） ===== */
 .cameo{position:fixed;left:0;right:0;bottom:0;height:220px;z-index:40;pointer-events:none;overflow:hidden}
 .cameo-actor{position:absolute;bottom:4px;left:0;will-change:transform}
-.cameo-run,.cameo-car,.cameo-desk,.cameo-eat,.cameo-broke,.cameo-dog,.cameo-photo,.cameo-nap{display:none}
+.cameo-run,.cameo-car,.cameo-desk,.cameo-eat,.cameo-broke,.cameo-dog,.cameo-photo,.cameo-nap,.cameo-editor,.cameo-photog{display:none}
+/* 主編追稿：主編在左、記者在右 */
+.cameo[data-mode="deadline"] .cameo-run{display:block;order:2}
+.cameo[data-mode="deadline"] .cameo-editor{display:block;order:1;margin-right:14px}
+.cameo-editor{position:relative;width:68px;height:102px}
+.cameo-editor img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;visibility:hidden}
+.cameo-editor .f-run1{width:68px;visibility:visible}.cameo-editor .f-run2{width:59px}.cameo-editor .f-greet{width:43px}
+.cameo.moving .cameo-editor .f-run1{animation:cameo-frame-a .36s steps(1) infinite}
+.cameo.moving .cameo-editor .f-run2{animation:cameo-frame-b .36s steps(1) infinite}
+.cameo.greet .cameo-editor img{visibility:hidden;animation:none}
+.cameo.greet .cameo-editor .f-greet{visibility:visible}
+.cameo[data-mode="deadline"] .cameo-say{left:100px}
+/* 攝影看稿：看稿 → 扶額輪流，打招呼時舉相機閃光 */
+.cameo[data-mode="review"] .cameo-photog{display:block}
+.cameo[data-mode="review"] .cameo-actor{bottom:-120px;transition:bottom .5s ease-out}
+.cameo[data-mode="review"].rise .cameo-actor,.cameo[data-mode="review"].fade-in .cameo-actor{bottom:4px}
+.cameo-photog{position:relative;width:54px;height:104px}
+.cameo-photog img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:auto;height:102px;visibility:hidden}
+.cameo-photog .f-read{visibility:visible}
+.cameo.thinking .cameo-photog .f-read{animation:cameo-frame-a 2.4s steps(1) infinite}
+.cameo.thinking .cameo-photog .f-facepalm{animation:cameo-frame-b 2.4s steps(1) infinite}
+.cameo.greet .cameo-photog img{visibility:hidden;animation:none}
+.cameo.greet .cameo-photog .f-shoot{visibility:visible}
+.photog-flash{position:absolute;right:-6px;top:14px;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(#fffbe0 30%,rgba(255,240,170,0) 70%);opacity:0;pointer-events:none}
+.cameo.greet .photog-flash{animation:cameo-flash 1.2s steps(1) 3}
+.cameo[data-mode="review"] .cameo-say{left:50px}
 .cameo-actor{display:flex;align-items:flex-end}
 .cameo-actor svg{filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 3px var(--paper))}
 .cameo[data-mode="chase"] .cameo-run{display:block;order:2}
@@ -382,7 +408,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   font-size:11px;line-height:1;cursor:pointer;background:var(--paper);color:var(--muted);
   border:1px solid var(--muted);padding:0}
 @media (max-width:600px){
-  .cameo-run{scale:.8;transform-origin:bottom center}
+  .cameo-run,.cameo-editor,.cameo-photog{scale:.8;transform-origin:bottom center}
   .cameo[data-mode="car"] .cameo-car{width:128px;height:69px}
   .cameo[data-mode="car"] .cameo-say{left:50px}
   .cameo[data-mode="desk"] .cameo-desk,.cameo[data-mode="eat"] .cameo-eat,.cameo[data-mode="broke"] .cameo-broke,.cameo[data-mode="nap"] .cameo-nap{width:120px;height:80px}
@@ -402,6 +428,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   .cameo .sweat{animation:none}
   .cameo.thinking .scratch,.cameo .steam,.cameo.thinking .chew,.cameo.thinking .mouth,.cameo.thinking .bowls{animation:none}
   .cameo.greet .driver,.cameo.moving .cameo-run{animation:none}
+  .cameo.greet .photog-flash{animation:none}
 }
 @media print{.cameo{display:none}}
 .cameo[data-mode="chase"] .cameo-say{left:100px}

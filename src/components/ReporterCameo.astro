@@ -200,6 +200,21 @@ import { url } from '../lib/site';
       <rect x="6" y="74" width="138" height="6" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
       <path d="M16 80 L16 98 M134 80 L134 98" stroke="var(--ink)" stroke-width="3" />
     </svg>
+
+    <!-- 主編追稿：主編抱著夾板追在記者後面（記者用 .cameo-run） -->
+    <div class="cameo-editor">
+      <img class="f-run1" src={url('cameo/editor-run1.webp')} width="136" height="199" alt="" />
+      <img class="f-run2" src={url('cameo/editor-run2.webp')} width="117" height="199" alt="" />
+      <img class="f-greet" src={url('cameo/editor-stand.webp')} width="86" height="204" alt="" />
+    </div>
+
+    <!-- 攝影看稿：資深攝影看稿、扶額搖頭，最後舉相機拍讀者 -->
+    <div class="cameo-photog">
+      <img class="f-read" src={url('cameo/photog-read.webp')} width="102" height="205" alt="" />
+      <img class="f-facepalm" src={url('cameo/photog-facepalm.webp')} width="107" height="205" alt="" />
+      <img class="f-shoot" src={url('cameo/photog-shoot.webp')} width="102" height="203" alt="" />
+      <span class="photog-flash"></span>
+    </div>
   </div>
 </div>
 
@@ -220,10 +235,12 @@ import { url } from '../lib/site';
   ];
   // 各場景專屬台詞，其他場景用 LINES
   // 原地升上來的場景；其他是從左邊經過畫面
-  const STATIC = ['desk', 'eat', 'broke', 'photo', 'nap'];
+  const STATIC = ['desk', 'eat', 'broke', 'photo', 'nap', 'review'];
   const MODE_LINES: Record<string, string[]> = {
     eat: ['（嘴裡塞滿）唔……歡迎光臨！', '這家好吃，等我寫進吃喝版。', '第六碗了，主編說可以報公帳。'],
     broke: ['月底了……白飯配水也是一餐。', '稿費還沒下來，先吃白飯。', '（小聲）讀者可以請我喝杯咖啡嗎？'],
+    deadline: ['主編在後面，我先跑了！', '（主編）稿子呢？', '記者：截稿日是今天？……是今天。'],
+    review: ['（資深攝影）這篇稿子……我先拍張照存證。', '（資深攝影）來，讀者看這邊。', '（資深攝影）這標題誰下的？'],
     chase: ['記者正在被狗追！先走一步！', '牠只是想跟我玩……吧？', '救命！不對，歡迎光臨！'],
     photo: ['來，看這邊！笑一個！', '這張可以上頭版。', '記者的相機……啊，沒電了。'],
     nap: ['（驚醒）我沒有在睡！', '記者午睡中，請勿打擾……啊，是讀者。', '截稿日是今天？'],
@@ -258,7 +275,7 @@ import { url } from '../lib/site';
   async function perform() {
     running = true;
     // 吃喝版的文章，飯桌出場機會高一點
-    const modes = ['run', 'chase', 'car', 'desk', 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
+    const modes = ['run', 'chase', 'deadline', 'review', 'car', 'desk', 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
     const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
     cameo.dataset.mode = mode;
     cameo.hidden = false;
@@ -267,9 +284,9 @@ import { url } from '../lib/site';
     const actorW = actor.getBoundingClientRect().width;
     // 停在讀者正前方偏左，避開右下角的讀者服務專線按鈕
     const stopX = Math.round(w * (w < 600 ? 0.12 : 0.42) - actorW / 2 + (w < 600 ? actorW / 2 : 0));
-    const speed = mode === 'car' ? 0.09 : mode === 'chase' ? 0.7 : 0.55; // px/ms
-    // 一半機會說場景台詞，一半說通用台詞
-    const lines = MODE_LINES[mode] && Math.random() < 0.7 ? MODE_LINES[mode] : LINES;
+    const speed = mode === 'car' ? 0.09 : mode === 'chase' || mode === 'deadline' ? 0.7 : 0.55; // px/ms
+    // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
+    const lines = MODE_LINES[mode] && (mode === 'review' || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
 
     if (STATIC.includes(mode)) {
