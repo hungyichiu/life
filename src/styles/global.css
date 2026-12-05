@@ -284,13 +284,15 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="chase2"] .spr-bull,.cameo[data-mode="chase3"] .spr-bull2,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
 .cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,
 .cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
-.cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap{display:block}
+.cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap,
+.cameo[data-mode="toilet"] .spr-toilet,.cameo[data-mode="ramen"] .spr-ramen,.cameo[data-mode="bitter"] .spr-bitter,.cameo[data-mode="keys"] .spr-keys,.cameo[data-mode="sofa"] .spr-sofa,.cameo[data-mode="beans"] .spr-beans,.cameo[data-mode="vacay"] .spr-vacay{display:block}
 .cameo[data-mode="deadline"] .spr-editor{margin-right:14px;order:-1}
 
 /* 原地場景：從底下升上來 */
 .cameo[data-mode="review"] .cameo-actor,.cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="desk2"] .cameo-actor,
 .cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,
-.cameo[data-mode="nap"] .cameo-actor{bottom:-130px;transition:bottom .5s ease-out}
+.cameo[data-mode="nap"] .cameo-actor,
+.cameo[data-mode="toilet"] .cameo-actor,.cameo[data-mode="ramen"] .cameo-actor,.cameo[data-mode="bitter"] .cameo-actor,.cameo[data-mode="keys"] .cameo-actor,.cameo[data-mode="sofa"] .cameo-actor,.cameo[data-mode="beans"] .cameo-actor,.cameo[data-mode="vacay"] .cameo-actor{bottom:-130px;transition:bottom .5s ease-out}
 .cameo.rise .cameo-actor{bottom:4px!important}
 /* 淡入淡出出場 */
 .cameo.fading.fading .cameo-actor{opacity:0;bottom:4px;transition:opacity .6s}
