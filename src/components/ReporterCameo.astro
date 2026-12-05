@@ -10,24 +10,20 @@ import { url } from '../lib/site';
       <button type="button" class="cameo-close" id="cameoClose" tabindex="-1" title="今天先別出現">✕</button>
     </div>
     <div class="cameo-figs">
-      <!-- 被狗追：小狗跟在記者後面（和跑步版一起顯示） -->
-      <svg class="cameo-dog" viewBox="0 0 60 50">
-        <ellipse cx="30" cy="47" rx="20" ry="2" fill="var(--hair)" />
-        <g class="dog-body">
-          <path d="M10 26 Q8 18 14 16" stroke="#c08a2e" stroke-width="3" fill="none" stroke-linecap="round" class="tail" />
-          <ellipse cx="26" cy="28" rx="15" ry="8" fill="#c08a2e" stroke="var(--ink)" stroke-width="1.2" />
-          <circle cx="44" cy="20" r="8" fill="#c08a2e" stroke="var(--ink)" stroke-width="1.2" />
-          <path d="M40 13 L38 6 L44 11 Z" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1" />
-          <circle cx="47" cy="18" r="1.3" fill="var(--ink)" />
-          <path d="M50 22 L54 22" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
-          <path class="tongue" d="M48 25 q2 5 4 1" fill="#e07a7a" stroke="var(--ink)" stroke-width=".6" />
-        </g>
-        <g class="leg leg-a" style="transform-origin:34px 34px"><path d="M34 34 L36 46" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" /></g>
-        <g class="leg leg-b" style="transform-origin:18px 34px"><path d="M18 34 L16 46" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" /></g>
-        <text class="woof" x="44" y="6" font-size="8" font-weight="700" fill="var(--red)" font-family="sans-serif">汪!</text>
-      </svg>
+      <!-- 被狗追：柯基追著記者跑（一路跑過去不停） -->
+      <div class="spr spr-corgi" data-in="chase" style="--h:100px;--busy:.3s">
+        <img class="f1" src={url('cameo/corgi-1.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/corgi-2.webp')} width="123" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/corgi-3.webp')} width="123" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 遛狗：牽著臘腸狗散步，停下來掀帽子 -->
+      <div class="spr spr-walk" data-in="walk" style="--h:100px;--busy:.5s">
+        <img class="f1" src={url('cameo/walk-1.webp')} width="121" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/walk-2.webp')} width="121" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/walk-3.webp')} width="121" height="100" alt="" loading="lazy" />
+      </div>
       <!-- 實習記者跑步兩格、掀帽子 -->
-      <div class="spr spr-intern" data-in="run chase deadline" style="--h:100px;--busy:.36s">
+      <div class="spr spr-intern" data-in="run deadline" style="--h:100px;--busy:.36s">
         <img class="f1" src={url('cameo/intern-1.webp')} width="65" height="100" alt="" loading="lazy" />
         <img class="f2" src={url('cameo/intern-2.webp')} width="65" height="100" alt="" loading="lazy" />
         <img class="f3" src={url('cameo/intern-3.webp')} width="65" height="100" alt="" loading="lazy" />
@@ -125,6 +121,7 @@ import { url } from '../lib/site';
     broke: ['月底了……白飯配水也是一餐。', '稿費還沒下來，先吃白飯。', '（小聲）讀者可以請我喝杯咖啡嗎？'],
     deadline: ['主編在後面，我先跑了！', '（主編）稿子呢？', '記者：截稿日是今天？……是今天。'],
     review: ['（資深攝影）這篇稿子……我先拍張照存證。', '（資深攝影）來，讀者看這邊。', '（資深攝影）這標題誰下的？'],
+    walk: ['帶狗出來散步，順便跑新聞。', '牠叫截稿，因為牠一直追著我。', '早安！牠比我還愛出門。'],
     chase: ['記者正在被狗追！先走一步！', '牠只是想跟我玩……吧？', '救命！不對，歡迎光臨！'],
     photo: ['來，看這邊！笑一個！', '這張可以上頭版。', '記者的相機……啊，沒電了。'],
     nap: ['（驚醒）我沒有在睡！', '記者午睡中，請勿打擾……啊，是讀者。', '截稿日是今天？'],
@@ -163,7 +160,7 @@ import { url } from '../lib/site';
   async function perform() {
     running = true;
     // 吃喝版的文章，飯桌出場機會高一點
-    const modes = ['run', 'chase', 'deadline', 'review', 'car', 'car2', 'car3', 'desk', 'desk2', 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
+    const modes = ['run', 'chase', 'walk', 'deadline', 'review', 'car', 'car2', 'car3', 'desk', 'desk2', 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
     const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
     cameo.dataset.mode = mode;
     // 圖是 lazy 載入，出場前先把這個場景的圖載好，免得跑到一半才冒出來
@@ -188,13 +185,13 @@ import { url } from '../lib/site';
     const facesLeft = mode === 'car2' || mode === 'car3';
     cameo.classList.toggle('flip', rtl !== facesLeft);
     const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
-    const speed = mode.startsWith('car') ? 0.09 : mode === 'chase' || mode === 'deadline' ? 0.7 : 0.55; // px/ms
+    const speed = mode.startsWith('car') ? 0.09 : mode === 'chase' ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
     // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
     const lines = MODE_LINES[mode] && (mode === 'review' || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
 
     // 出場方式也隨機：原地場景一半升上來、一半淡入；經過型場景偶爾直接在停點淡入，打完招呼再跑走
-    const fadeIn = reduce || Math.random() < (STATIC.includes(mode) ? 0.5 : 0.25);
+    const fadeIn = reduce || (mode !== 'chase' && Math.random() < (STATIC.includes(mode) ? 0.5 : 0.25));
     cameo.classList.toggle('fading', fadeIn);
     void actor.offsetWidth;
 
@@ -208,6 +205,15 @@ import { url } from '../lib/site';
       await wait(5000);
       cameo.classList.remove('greet', 'rise', 'fade-in');
       await wait(600);
+    } else if (mode === 'chase' && !reduce) {
+      // 被狗追：停不下來，一路跑過去，經過時邊跑邊喊
+      cameo.classList.add('moving');
+      const total = Math.abs(exit - enter) / speed;
+      const talk = window.setTimeout(() => cameo.classList.add('talk'), total * 0.2);
+      const hush = window.setTimeout(() => cameo.classList.remove('talk'), total * 0.85);
+      await move(enter, exit, total);
+      clearTimeout(talk); clearTimeout(hush);
+      cameo.classList.remove('moving', 'talk');
     } else if (fadeIn) {
       actor.style.transform = `translateX(${stopX}px)`;
       cameo.classList.add('fade-in', 'greet');
