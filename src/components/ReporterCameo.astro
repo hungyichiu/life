@@ -202,10 +202,10 @@ import { url } from '../lib/site';
 
   let shown = 0;
   const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
-  // 這次來訪的第一場：進站 3 秒、讀者沒在滑就出來；之後換頁改成 20–40 秒、要停下來讀才出現，免得每頁都衝出來
+  // 這次來訪的第一場：進站約 1 秒就出來（圖先預載）；之後換頁改成 20–40 秒、要停下來讀才出現，免得每頁都衝出來
   const VISIT = 'chris-daily-cameo-seen';
   const firstOfVisit = !sessionStorage.getItem(VISIT);
-  let dueAt = Date.now() + (firstOfVisit ? 3000 : 20000 + Math.random() * 20000);
+  let dueAt = Date.now() + (firstOfVisit ? 800 : 20000 + Math.random() * 20000);
   let lastScroll = firstOfVisit ? 0 : Date.now();
   let chatOpen = false;
   let running = false;
@@ -267,6 +267,20 @@ import { url } from '../lib/site';
   }
   requestAnimationFrame(keepBubbleInside);
 
+  // 吃喝版的文章，飯桌出場機會高一點
+  function chooseMode() {
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
+    return modes[Math.floor(Math.random() * modes.length)];
+  }
+  let nextMode = chooseMode();
+  // 來訪第一場要在 1 秒左右出現：一進站就先載好這一場的圖
+  if ((firstOfVisit || forced) && !dismissed) {
+    const m = forced ?? nextMode;
+    cameo.querySelectorAll<HTMLElement>('.spr').forEach((el) => {
+      if (el.dataset.in!.split(' ').includes(m)) el.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; new Image().src = i.src; });
+    });
+  }
+
   function move(from: number, to: number, ms: number) {
     const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
       duration: ms, easing: 'linear', fill: 'forwards',
@@ -276,9 +290,8 @@ import { url } from '../lib/site';
 
   async function perform() {
     running = true;
-    // 吃喝版的文章，飯桌出場機會高一點
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
-    const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
+    const mode = forced ?? nextMode;
+    nextMode = chooseMode();
     cameo.dataset.mode = mode;
     // 以畫面底部為主；文章頁偶爾（約兩成）改在段落之間演出：在讀者正在讀的段落下方撐開一塊，演完再收起來
     const slot = (forcedWhere ?? (Math.random() < 0.2 ? 'inline' : 'bottom')) === 'inline' ? openSlot() : null;
@@ -377,13 +390,13 @@ import { url } from '../lib/site';
     running = false;
   }
 
-  // 每 0.5 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
+  // 每 0.25 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
   setInterval(() => {
     if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
-    // 來訪第一場只要讀者沒在捲動（1.5 秒內沒滑）就出場；其他都要停下來 4 秒以上
-    if (Date.now() < dueAt || Date.now() - lastScroll < (firstOfVisit && !shown ? 1500 : 4000)) return;
+    // 來訪第一場不管讀者有沒有在滑都出場；其他都要停下來 4 秒以上
+    if (Date.now() < dueAt || (!(firstOfVisit && !shown) && Date.now() - lastScroll < 4000)) return;
     perform();
-  }, 500);
+  }, 250);
 
   bubble.addEventListener('click', () => {
     cameo.classList.remove('greet');
