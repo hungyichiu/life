@@ -152,8 +152,11 @@ import { url } from '../lib/site';
 
   let shown = 0;
   const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
-  let dueAt = Date.now() + 3000; // 進站 3 秒先出場一次
-  let lastScroll = 0;
+  // 這次來訪的第一場：進站 3 秒、讀者沒在滑就出來；之後換頁改成 20–40 秒、要停下來讀才出現，免得每頁都衝出來
+  const VISIT = 'chris-daily-cameo-seen';
+  const firstOfVisit = !sessionStorage.getItem(VISIT);
+  let dueAt = Date.now() + (firstOfVisit ? 3000 : 20000 + Math.random() * 20000);
+  let lastScroll = firstOfVisit ? 0 : Date.now();
   let chatOpen = false;
   let running = false;
   let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
@@ -300,15 +303,17 @@ import { url } from '../lib/site';
     cameo.hidden = true;
     if (slot) await closeSlot(slot);
     shown++;
-    dueAt = Date.now() + 150000 + Math.random() * 90000;
+    sessionStorage.setItem(VISIT, '1');
+    // 第二次：手機讀一篇通常一兩分鐘，所以手機 60–90 秒後、桌機 2.5–4 分鐘後
+    dueAt = Date.now() + (innerWidth < 600 ? 60000 + Math.random() * 30000 : 150000 + Math.random() * 90000);
     running = false;
   }
 
-  // 每 0.5 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次（第一次在進站 3 秒，第二次在 2.5–4 分鐘後）
+  // 每 0.5 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
   setInterval(() => {
     if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
-    // 第一次只要讀者沒在捲動（1.5 秒內沒滑）就出場；之後要停下來 4 秒以上
-    if (Date.now() < dueAt || Date.now() - lastScroll < (shown ? 4000 : 1500)) return;
+    // 來訪第一場只要讀者沒在捲動（1.5 秒內沒滑）就出場；其他都要停下來 4 秒以上
+    if (Date.now() < dueAt || Date.now() - lastScroll < (firstOfVisit && !shown ? 1500 : 4000)) return;
     perform();
   }, 500);
 
