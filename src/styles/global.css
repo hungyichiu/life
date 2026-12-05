@@ -260,7 +260,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo-run,.cameo-car,.cameo-desk,.cameo-eat,.cameo-broke,.cameo-dog,.cameo-photo,.cameo-nap{display:none}
 .cameo-actor{display:flex;align-items:flex-end}
 .cameo-actor svg{filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 3px var(--paper))}
-.cameo[data-mode="chase"] .cameo-run{display:block;width:80px;height:96px;order:2}
+.cameo[data-mode="chase"] .cameo-run{display:block;order:2}
 .cameo[data-mode="chase"] .cameo-dog{display:block;width:60px;height:50px;order:1;margin-right:6px}
 .cameo[data-mode="photo"] .cameo-photo{display:block;width:110px;height:100px}
 .cameo[data-mode="nap"] .cameo-nap{display:block;width:150px;height:100px}
@@ -327,7 +327,18 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @keyframes cameo-steam{0%,100%{opacity:.2}50%{opacity:.8}}
 .cameo.thinking .cameo-desk .eye{animation:none;transform:scaleY(.25)}
 .cameo[data-mode="desk"] .cameo-say{left:40px}
-.cameo[data-mode="run"] .cameo-run{display:block;width:80px;height:96px}
+.cameo[data-mode="run"] .cameo-run{display:block}
+.cameo-run{position:relative;width:66px;height:100px}
+.cameo-run img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;visibility:hidden}
+.cameo-run .f-run1{width:65px}.cameo-run .f-run2{width:59px}.cameo-run .f-greet{width:56px}
+.cameo-run .f-run1{visibility:visible}
+.cameo.moving .cameo-run .f-run1{animation:cameo-frame-a .36s steps(1) infinite}
+.cameo.moving .cameo-run .f-run2{animation:cameo-frame-b .36s steps(1) infinite}
+@keyframes cameo-frame-a{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
+.cameo.greet .cameo-run img{visibility:hidden;animation:none}
+.cameo.greet .cameo-run .f-greet{visibility:visible}
+.cameo-actor img{filter:drop-shadow(0 0 1.5px var(--paper))}
 .cameo[data-mode="car"] .cameo-car{display:block;width:170px;height:92px}
 .cameo .hat{transform-box:fill-box;transform-origin:20% 100%;transition:transform .35s}
 .cameo-run .eye,.cameo-car .eye{animation:cameo-blink 3.5s infinite;transform-box:fill-box;transform-origin:center}
@@ -354,7 +365,6 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @keyframes cameo-rumble{50%{transform:translateY(-1px)}}
 /* 打招呼：掀帽子、點頭 */
 .cameo.greet .hat{transform:translateY(-6px) rotate(-22deg)}
-.cameo.greet .cameo-run{animation:cameo-nod 1s ease-in-out 2}
 .cameo.greet .cameo-desk .hat{transform:translateY(-6px) rotate(-22deg)}
 .cameo.greet .driver{animation:cameo-nod 1s ease-in-out 2;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes cameo-nod{0%,100%{transform:rotate(0)}40%{transform:rotate(6deg)}}
@@ -372,12 +382,11 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   font-size:11px;line-height:1;cursor:pointer;background:var(--paper);color:var(--muted);
   border:1px solid var(--muted);padding:0}
 @media (max-width:600px){
-  .cameo[data-mode="run"] .cameo-run{width:60px;height:72px}
+  .cameo-run{scale:.8;transform-origin:bottom center}
   .cameo[data-mode="car"] .cameo-car{width:128px;height:69px}
   .cameo[data-mode="car"] .cameo-say{left:50px}
   .cameo[data-mode="desk"] .cameo-desk,.cameo[data-mode="eat"] .cameo-eat,.cameo[data-mode="broke"] .cameo-broke,.cameo[data-mode="nap"] .cameo-nap{width:120px;height:80px}
   .cameo[data-mode="photo"] .cameo-photo{width:88px;height:80px}
-  .cameo[data-mode="chase"] .cameo-run{width:60px;height:72px}
   .cameo[data-mode="chase"] .cameo-dog{width:45px;height:38px}
   .cameo-say{left:20px}
   .cameo-bubble{font-size:13px;max-width:180px}
@@ -392,8 +401,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   .cameo .z{opacity:.8}
   .cameo .sweat{animation:none}
   .cameo.thinking .scratch,.cameo .steam,.cameo.thinking .chew,.cameo.thinking .mouth,.cameo.thinking .bowls{animation:none}
-  .cameo.greet .cameo-run,.cameo.greet .cameo-desk .hat{transform:translateY(-6px) rotate(-22deg)}
-.cameo.greet .driver{animation:none}
+  .cameo.greet .driver,.cameo.moving .cameo-run{animation:none}
 }
 @media print{.cameo{display:none}}
 .cameo[data-mode="chase"] .cameo-say{left:100px}
