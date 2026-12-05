@@ -152,8 +152,8 @@ import { url } from '../lib/site';
 
   let shown = 0;
   const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
-  let dueAt = Date.now() + 20000 + Math.random() * 20000;
-  let lastScroll = Date.now();
+  let dueAt = Date.now() + 3000; // 進站 3 秒先出場一次
+  let lastScroll = 0;
   let chatOpen = false;
   let running = false;
   let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
@@ -304,12 +304,13 @@ import { url } from '../lib/site';
     running = false;
   }
 
-  // 每 2 秒看一次：到時間、讀者停下來 4 秒以上、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
+  // 每 0.5 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次（第一次在進站 3 秒，第二次在 2.5–4 分鐘後）
   setInterval(() => {
     if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
-    if (Date.now() < dueAt || Date.now() - lastScroll < 4000) return;
+    // 第一次只要讀者沒在捲動（1.5 秒內沒滑）就出場；之後要停下來 4 秒以上
+    if (Date.now() < dueAt || Date.now() - lastScroll < (shown ? 4000 : 1500)) return;
     perform();
-  }, 2000);
+  }, 500);
 
   bubble.addEventListener('click', () => {
     cameo.classList.remove('greet');
