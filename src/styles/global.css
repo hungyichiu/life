@@ -275,7 +275,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @keyframes cameo-rumble{50%{transform:translateY(-1px)}}
 
 /* 哪個場景顯示哪些角色 */
-.cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
+.cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="chase2"] .spr-bull,.cameo[data-mode="chase3"] .spr-bull2,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
 .cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,
 .cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
 .cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap{display:block}
@@ -299,8 +299,8 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 /* 對話泡泡 */
 .cameo-say{position:absolute;bottom:calc(100% - 4px);left:30px;opacity:0;transform:translateY(6px);
   transition:opacity .25s,transform .25s;pointer-events:none}
-.cameo[data-mode="chase"] .cameo-say,.cameo[data-mode="deadline"] .cameo-say{left:90px}
-.cameo.rtl[data-mode="chase"] .cameo-say,.cameo.rtl[data-mode="deadline"] .cameo-say{left:0}
+.cameo[data-mode^="chase"] .cameo-say,.cameo[data-mode="deadline"] .cameo-say{left:90px}
+.cameo.rtl[data-mode^="chase"] .cameo-say,.cameo.rtl[data-mode="deadline"] .cameo-say{left:0}
 .cameo[data-mode="walk"] .cameo-say{left:60px}
 .cameo.rtl[data-mode="walk"] .cameo-say{left:0}
 .cameo.greet .cameo-say,.cameo.talk .cameo-say{opacity:1;transform:none;pointer-events:auto}
