@@ -1,0 +1,159 @@
+---
+// 讀者服務專線：右下角的聊天框。CHAT.endpoint 有填就問 AI（Worker），否則或連不上時用站內關鍵字回答。
+import { CHAT, url } from '../lib/site';
+---
+<div class="chat" id="chat" data-endpoint={CHAT.endpoint} data-index={url('chat-index.json')}>
+  <button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatPanel">
+    <span aria-hidden="true">☎</span> 讀者服務專線
+  </button>
+  <section class="chat-panel" id="chatPanel" hidden aria-label="讀者服務專線">
+    <header class="chat-head">
+      <div><strong>讀者服務專線</strong><small>值班：實習記者</small></div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="掛斷">✕</button>
+    </header>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="chat-chips" id="chatChips">
+      <button type="button">推薦一篇文章</button>
+      <button type="button">想聊咖啡</button>
+      <button type="button">最新週報</button>
+      <button type="button">漂流瓶是什麼？</button>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="想問什麼？" aria-label="訊息" />
+      <button type="submit">送出</button>
+    </form>
+    <p class="chat-note">實習記者偶爾會講錯，以報導內文為準。</p>
+  </section>
+</div>
+
+<script>
+  import { reply } from '../lib/chat-local.mjs';
+
+  type Msg = { role: 'user' | 'assistant'; content: string };
+  type Link = { title: string; url: string };
+
+  const root = document.getElementById('chat')!;
+  const fab = document.getElementById('chatFab')!;
+  const panel = document.getElementById('chatPanel')!;
+  const log = document.getElementById('chatLog')!;
+  const form = document.getElementById('chatForm') as HTMLFormElement;
+  const input = document.getElementById('chatInput') as HTMLInputElement;
+  const chips = document.getElementById('chatChips')!;
+  const endpoint = root.dataset.endpoint ?? '';
+  const KEY = 'chris-daily-chat';
+
+  let history: Msg[] = [];
+  let indexPromise: Promise<any> | undefined;
+  const loadIndex = () => (indexPromise ??= fetch(root.dataset.index!).then((r) => r.json()));
+
+  // 只接受站內連結和 https 連結，AI 回答裡的網址也走這裡
+  const safeHref = (u: string) => (/^\/|^https:\/\//.test(u) ? u : '#');
+
+  function bubble(role: Msg['role'], text: string, links: Link[] = []) {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${role}`;
+    // AI 回答可能帶 [標題](網址)，拆成文字和連結，不用 innerHTML
+    const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+    let last = 0;
+    for (const m of text.matchAll(re)) {
+      div.append(text.slice(last, m.index));
+      const a = document.createElement('a');
+      a.href = safeHref(m[2]);
+      a.textContent = m[1];
+      div.append(a);
+      last = m.index! + m[0].length;
+    }
+    div.append(text.slice(last));
+    if (links.length) {
+      const ul = document.createElement('ul');
+      for (const l of links) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = safeHref(l.url);
+        a.textContent = l.title;
+        li.append(a);
+        ul.append(li);
+      }
+      div.append(ul);
+    }
+    log.append(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function save() {
+    sessionStorage.setItem(KEY, JSON.stringify(history.slice(-12)));
+  }
+
+  async function askAI(): Promise<string | null> {
+    if (!endpoint) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-8), page: location.pathname }),
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return typeof data.reply === 'string' && data.reply.trim() ? data.reply.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function send(text: string) {
+    text = text.trim().slice(0, 300);
+    if (!text) return;
+    bubble('user', text);
+    history.push({ role: 'user', content: text });
+    chips.hidden = true;
+    input.value = '';
+    input.disabled = true;
+    const typing = bubble('assistant', '記者正在翻資料……');
+    typing.classList.add('typing');
+    const ai = await askAI();
+    typing.remove();
+    if (ai) {
+      bubble('assistant', ai);
+      history.push({ role: 'assistant', content: ai });
+    } else {
+      const r = reply(await loadIndex(), text);
+      bubble('assistant', r.text, r.links);
+      history.push({ role: 'assistant', content: [r.text, ...r.links.map((l: Link) => `[${l.title}](${l.url})`)].join('\n') });
+    }
+    save();
+    input.disabled = false;
+    input.focus();
+  }
+
+  function open(show: boolean) {
+    panel.hidden = !show;
+    fab.setAttribute('aria-expanded', String(show));
+    root.classList.toggle('open', show);
+    if (show) {
+      document.dispatchEvent(new Event('chat:opened'));
+      if (!log.childElementCount) {
+        bubble('assistant', '喂，克里斯日報讀者服務專線，我是實習記者。想找哪篇報導、聊咖啡，或只是無聊都可以。');
+        for (const m of history) bubble(m.role, m.content);
+        if (history.length) chips.hidden = true;
+      }
+      loadIndex();
+      input.focus();
+    }
+  }
+
+  try { history = JSON.parse(sessionStorage.getItem(KEY) ?? '[]'); } catch { history = []; }
+  fab.addEventListener('click', () => open(panel.hidden));
+  document.getElementById('chatClose')!.addEventListener('click', () => { open(false); fab.focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { open(false); fab.focus(); } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!input.disabled) send(input.value); });
+  chips.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b) send(b.textContent ?? '');
+  });
+  document.addEventListener('chat:open', () => open(true));
+</script>

@@ -1,0 +1,338 @@
+---
+// 實習記者客串：讀者停下來看文章時，偶爾從畫面底下經過（抓著外套跑過去，或開老爺車慢慢開過去），
+// 停在讀者面前掀帽子打招呼，說一句話再離開。點他說的話會打開讀者服務專線；按 ✕ 後 24 小時內不再出現。
+---
+<div class="cameo" id="cameo" hidden aria-hidden="true">
+  <div class="cameo-actor" id="cameoActor">
+    <div class="cameo-say">
+      <button type="button" class="cameo-bubble" id="cameoBubble" tabindex="-1"></button>
+      <button type="button" class="cameo-close" id="cameoClose" tabindex="-1" title="今天先別出現">✕</button>
+    </div>
+
+    <!-- 跑步版：外套甩在身後，邊跑邊扶帽子 -->
+    <svg class="cameo-run" viewBox="0 0 80 96">
+      <ellipse cx="40" cy="93" rx="18" ry="2.5" fill="var(--hair)" />
+      <g class="leg leg-b"><path d="M38 64 L36 90 L44 90" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+      <path class="coat" d="M30 44 Q14 50 8 72 L22 74 Q26 58 32 52 Z" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
+      <path d="M29 42 Q40 38 50 42 L48 66 L31 66 Z" fill="var(--ink)" />
+      <path d="M37 41 L40 50 L43 41 Z" fill="var(--paper)" />
+      <path class="arm-back" d="M31 46 L22 56" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+      <g class="leg leg-a"><path d="M40 64 L44 90 L52 90" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+      <circle cx="41" cy="29" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+      <circle class="eye" cx="46" cy="29" r="1.5" fill="var(--ink)" />
+      <path d="M44 35 Q47 37 50 34" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+      <g class="hat">
+        <path d="M28 22 Q30 8 42 8 Q53 8 54 22 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" />
+        <path d="M25 22 L58 22" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+        <rect x="29" y="11" width="11" height="6" fill="var(--paper)" stroke="var(--ink)" stroke-width=".8" transform="rotate(-10 34 14)" />
+        <text x="34.5" y="15.8" font-size="3.6" font-weight="700" text-anchor="middle" fill="var(--red)" transform="rotate(-10 34 14)" font-family="sans-serif">PRESS</text>
+      </g>
+      <path class="arm-front" d="M49 46 L58 52 L62 44" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <!-- 老爺車版：慢慢開過去，停下來從車窗掀帽子 -->
+    <svg class="cameo-car" viewBox="0 0 170 92">
+      <g class="puffs"><circle class="puff" cx="10" cy="74" r="4" fill="var(--hair)" /><circle class="puff p2" cx="6" cy="70" r="3" fill="var(--hair)" /></g>
+      <ellipse cx="88" cy="89" rx="70" ry="3" fill="var(--hair)" />
+      <path d="M18 74 L18 58 Q18 50 28 50 L44 50 L52 26 Q54 22 60 22 L92 22 Q98 22 100 28 L106 48 L146 50 Q160 52 160 64 L160 74 Z" fill="#2f4a3a" stroke="var(--ink)" stroke-width="1.6" />
+      <path d="M58 28 L92 28 L97 48 L52 48 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" opacity=".9" />
+      <path d="M76 28 L76 48" stroke="var(--ink)" stroke-width="1.2" />
+      <g class="driver">
+        <circle cx="86" cy="40" r="7.5" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.2" />
+        <circle class="eye" cx="89" cy="40" r="1.1" fill="var(--ink)" />
+        <g class="hat">
+          <path d="M78 35 Q79 26 86 26 Q93 26 94 35 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.1" />
+          <path d="M76 35 L97 35" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+      </g>
+      <path d="M20 60 Q40 56 60 60 M110 58 L150 58" stroke="#c08a2e" stroke-width="2" fill="none" />
+      <circle cx="156" cy="58" r="4" fill="#f0d778" stroke="var(--ink)" stroke-width="1.2" />
+      <path d="M150 44 L150 50" stroke="var(--ink)" stroke-width="1.5" />
+      <g class="wheel" style="transform-origin:42px 76px">
+        <circle cx="42" cy="76" r="12" fill="var(--ink)" /><circle cx="42" cy="76" r="7" fill="#c0b49a" />
+        <path d="M42 69 V83 M35 76 H49 M37 71 L47 81 M47 71 L37 81" stroke="var(--ink)" stroke-width="1" />
+      </g>
+      <g class="wheel" style="transform-origin:134px 76px">
+        <circle cx="134" cy="76" r="12" fill="var(--ink)" /><circle cx="134" cy="76" r="7" fill="#c0b49a" />
+        <path d="M134 69 V83 M127 76 H141 M129 71 L139 81 M139 71 L129 81" stroke="var(--ink)" stroke-width="1" />
+      </g>
+      <text x="60" y="68" font-size="7" font-weight="700" fill="var(--paper)" font-family="'Playfair Display',serif">DAILY</text>
+    </svg>
+
+    <!-- 辦公桌版：從畫面底下升上來，對著打字機抓頭苦思，發現讀者後抬頭打招呼 -->
+    <svg class="cameo-desk" viewBox="0 0 150 100">
+      <ellipse cx="75" cy="97" rx="66" ry="3" fill="var(--hair)" />
+      <circle cx="60" cy="34" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+      <circle class="eye" cx="56" cy="35" r="1.5" fill="var(--ink)" />
+      <circle class="eye" cx="64" cy="35" r="1.5" fill="var(--ink)" />
+      <path class="frown" d="M56 41 Q60 39 64 41" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+      <g class="hat">
+        <path d="M47 27 Q49 13 60 13 Q71 13 73 27 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" />
+        <path d="M44 27 L76 27" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <path d="M46 48 Q60 43 74 48 L76 66 L44 66 Z" fill="var(--ink)" />
+      <path d="M57 46 L60 54 L63 46 Z" fill="var(--paper)" />
+      <g class="scratch"><path d="M72 50 L80 36 L70 22" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+      <path d="M48 52 L40 62 L52 66" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="22" y="60" width="44" height="14" rx="3" fill="#3d3a35" stroke="var(--ink)" stroke-width="1.2" />
+      <rect x="30" y="50" width="26" height="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="1" />
+      <path d="M33 54 h18 M33 57 h12" stroke="var(--muted)" stroke-width="1" />
+      <circle cx="104" cy="62" r="1" fill="var(--muted)" />
+      <path d="M96 52 Q93 48 96 44 M102 52 Q99 48 102 44" stroke="var(--muted)" stroke-width="1" fill="none" class="steam" />
+      <path d="M92 56 L108 56 L106 72 L94 72 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" />
+      <path d="M108 60 Q114 62 107 68" stroke="var(--ink)" stroke-width="1.2" fill="none" />
+      <path class="paper-ball" d="M120 66 q3 -4 6 0 q2 4 -3 5 q-5 0 -3 -5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1" />
+      <rect x="6" y="74" width="138" height="6" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
+      <path d="M16 80 L16 98 M134 80 L134 98" stroke="var(--ink)" stroke-width="3" />
+    </svg>
+
+    <!-- 飯桌版：升上來大吃大喝，旁邊疊了一堆碗，吃到一半抬頭打招呼 -->
+    <svg class="cameo-eat" viewBox="0 0 150 100">
+      <ellipse cx="75" cy="97" rx="66" ry="3" fill="var(--hair)" />
+      <g class="bowls">
+        <path d="M100 72 Q100 64 108 64 L124 64 Q132 64 132 72 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" />
+        <path d="M101 64 Q101 56 109 56 L123 56 Q131 56 131 64 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" />
+        <path d="M102 56 Q102 48 110 48 L122 48 Q130 48 130 56 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" />
+        <path d="M100 48 Q100 40 108 40 L124 40 Q132 40 132 48 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" transform="rotate(-4 116 44)" />
+        <path d="M103 40 Q103 32 111 32 L121 32 Q129 32 129 40 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" transform="rotate(5 116 36)" />
+        <path d="M106 66 h20 M106 58 h20 M107 50 h18" stroke="var(--red)" stroke-width="1" />
+      </g>
+      <circle cx="56" cy="34" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+      <circle class="cheek" cx="50" cy="39" r="3" fill="#e9a38a" opacity=".7" />
+      <circle class="cheek" cx="63" cy="39" r="3" fill="#e9a38a" opacity=".7" />
+      <path class="eye" d="M51 33 q2 -2 4 0 M58 33 q2 -2 4 0" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+      <ellipse class="mouth" cx="56" cy="41" rx="3" ry="2" fill="var(--ink)" />
+      <g class="hat">
+        <path d="M43 27 Q45 13 56 13 Q67 13 69 27 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" />
+        <path d="M40 27 L72 27" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <path d="M42 48 Q56 43 70 48 L72 66 L40 66 Z" fill="var(--ink)" />
+      <path d="M53 46 L56 54 L59 46 Z" fill="var(--paper)" />
+      <path d="M44 52 L36 62 L46 66" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M28 64 Q28 74 40 74 Q52 74 52 64 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" />
+      <path d="M31 64 Q40 60 49 64" stroke="#c08a2e" stroke-width="2" fill="none" />
+      <g class="chew"><path d="M68 52 L74 46 L62 40" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M62 40 L48 56 M64 41 L50 58" stroke="#8c5a3c" stroke-width="1.3" stroke-linecap="round" /></g>
+      <path d="M80 66 L92 66 L91 74 L81 74 Z" fill="#f0d778" stroke="var(--ink)" stroke-width="1" />
+      <rect x="6" y="74" width="138" height="6" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
+      <path d="M16 80 L16 98 M134 80 L134 98" stroke="var(--ink)" stroke-width="3" />
+    </svg>
+
+    <!-- 月底版：一碗白飯配一杯水，慢慢扒，很慘淡 -->
+    <svg class="cameo-broke" viewBox="0 0 150 100">
+      <ellipse cx="75" cy="97" rx="66" ry="3" fill="var(--hair)" />
+      <circle cx="62" cy="36" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+      <path d="M55 32 l4 1.5 M69 32 l-4 1.5" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round" />
+      <circle class="eye" cx="58" cy="37" r="1.4" fill="var(--ink)" />
+      <circle class="eye" cx="66" cy="37" r="1.4" fill="var(--ink)" />
+      <path d="M58 44 Q62 41 66 44" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+      <path class="sweat" d="M74 30 q2 4 0 6 q-2 -2 0 -6" fill="#9cc4e4" stroke="var(--ink)" stroke-width=".6" />
+      <g class="hat">
+        <path d="M49 29 Q51 15 62 15 Q73 15 75 29 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" />
+        <path d="M46 29 L78 29" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <path d="M48 50 Q62 46 76 50 L77 66 L47 66 Z" fill="var(--ink)" />
+      <path d="M59 48 L62 56 L65 48 Z" fill="var(--paper)" />
+      <path d="M50 54 L44 64 L54 68" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M40 66 Q40 74 50 74 Q60 74 60 66 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" />
+      <path d="M42 66 Q50 60 58 66 Z" fill="#fff" stroke="var(--ink)" stroke-width=".8" />
+      <g class="chew slow"><path d="M74 54 L78 48 L68 44" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M68 44 L56 60 M70 45 L58 62" stroke="#8c5a3c" stroke-width="1.3" stroke-linecap="round" /></g>
+      <path d="M90 58 L100 58 L99 74 L91 74 Z" fill="none" stroke="var(--ink)" stroke-width="1.1" />
+      <path d="M91 64 L99 64 L98.6 73 L91.4 73 Z" fill="#9cc4e4" opacity=".6" />
+      <path d="M112 64 h14 v10 h-14 z" fill="var(--paper)" stroke="var(--ink)" stroke-width=".9" />
+      <text x="119" y="71.5" font-size="5" text-anchor="middle" fill="var(--red)" font-family="sans-serif" font-weight="700">$0</text>
+      <rect x="6" y="74" width="138" height="6" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
+      <path d="M16 80 L16 98 M134 80 L134 98" stroke="var(--ink)" stroke-width="3" />
+    </svg>
+
+    <!-- 被狗追：小狗跟在記者後面（和跑步版一起顯示） -->
+    <svg class="cameo-dog" viewBox="0 0 60 50">
+      <ellipse cx="30" cy="47" rx="20" ry="2" fill="var(--hair)" />
+      <g class="dog-body">
+        <path d="M10 26 Q8 18 14 16" stroke="#c08a2e" stroke-width="3" fill="none" stroke-linecap="round" class="tail" />
+        <ellipse cx="26" cy="28" rx="15" ry="8" fill="#c08a2e" stroke="var(--ink)" stroke-width="1.2" />
+        <circle cx="44" cy="20" r="8" fill="#c08a2e" stroke="var(--ink)" stroke-width="1.2" />
+        <path d="M40 13 L38 6 L44 11 Z" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1" />
+        <circle cx="47" cy="18" r="1.3" fill="var(--ink)" />
+        <path d="M50 22 L54 22" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+        <path class="tongue" d="M48 25 q2 5 4 1" fill="#e07a7a" stroke="var(--ink)" stroke-width=".6" />
+      </g>
+      <g class="leg leg-a" style="transform-origin:34px 34px"><path d="M34 34 L36 46" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" /></g>
+      <g class="leg leg-b" style="transform-origin:18px 34px"><path d="M18 34 L16 46" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" /></g>
+      <text class="woof" x="44" y="6" font-size="8" font-weight="700" fill="var(--red)" font-family="sans-serif">汪!</text>
+    </svg>
+
+    <!-- 拍照版：升上來舉著相機狂拍，閃光燈一直閃 -->
+    <svg class="cameo-photo" viewBox="0 0 110 100">
+      <ellipse cx="55" cy="97" rx="40" ry="3" fill="var(--hair)" />
+      <path d="M36 98 L40 72 M60 98 L56 72" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+      <path d="M34 50 Q48 45 62 50 L64 74 L32 74 Z" fill="var(--ink)" />
+      <circle cx="46" cy="34" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+      <circle class="eye" cx="42" cy="35" r="1.5" fill="var(--ink)" />
+      <path d="M41 41 Q45 44 49 41" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+      <g class="hat">
+        <path d="M33 27 Q35 13 46 13 Q57 13 59 27 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" />
+        <path d="M30 27 L62 27" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <g class="camera">
+        <path d="M60 54 L70 46 M36 54 L58 42" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+        <rect x="60" y="30" width="26" height="17" rx="2" fill="#3d3a35" stroke="var(--ink)" stroke-width="1.2" />
+        <rect x="64" y="26" width="8" height="5" fill="#3d3a35" stroke="var(--ink)" stroke-width="1" />
+        <circle cx="76" cy="38.5" r="5.5" fill="#c0b49a" stroke="var(--ink)" stroke-width="1.2" />
+        <circle cx="76" cy="38.5" r="2.5" fill="var(--ink)" />
+        <rect class="flash-bulb" x="80" y="27" width="5" height="3" fill="#f0d778" stroke="var(--ink)" stroke-width=".6" />
+      </g>
+      <g class="flash"><circle cx="83" cy="28" r="14" fill="#fff6c8" opacity=".9" />
+        <path d="M83 8 V2 M83 48 V54 M100 28 H106 M95 16 L100 11 M95 40 L100 45" stroke="#f0d778" stroke-width="2.5" stroke-linecap="round" /></g>
+    </svg>
+
+    <!-- 午睡版：趴在桌上睡，被讀者吵醒 -->
+    <svg class="cameo-nap" viewBox="0 0 150 100">
+      <ellipse cx="75" cy="97" rx="66" ry="3" fill="var(--hair)" />
+      <path d="M40 74 Q42 52 60 52 Q78 52 80 74 Z" fill="var(--ink)" />
+      <g class="napper">
+        <path d="M36 72 Q46 62 62 66 L84 66 Q90 70 84 74 Z" fill="var(--ink)" />
+        <circle cx="62" cy="58" r="12" fill="#f2d3b1" stroke="var(--ink)" stroke-width="1.5" />
+        <path class="eye sleep" d="M57 59 q2 2 4 0 M64 59 q2 2 4 0" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round" />
+        <g class="awake"><circle cx="59" cy="58" r="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1" /><circle cx="66" cy="58" r="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1" />
+          <circle cx="59" cy="58" r=".9" fill="var(--ink)" /><circle cx="66" cy="58" r=".9" fill="var(--ink)" /></g>
+        <path class="drool" d="M58 66 q-1 4 1 5" stroke="#9cc4e4" stroke-width="1.4" fill="none" stroke-linecap="round" />
+        <g class="hat">
+          <path d="M49 51 Q51 37 62 37 Q73 37 75 51 Z" fill="#6b5a45" stroke="var(--ink)" stroke-width="1.5" transform="rotate(14 62 48)" />
+          <path d="M46 51 L78 51" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" transform="rotate(14 62 48)" />
+        </g>
+      </g>
+      <g class="zzz" font-family="'Playfair Display',serif" font-weight="700" fill="var(--muted)">
+        <text class="z z1" x="80" y="40" font-size="9">z</text>
+        <text class="z z2" x="88" y="30" font-size="12">z</text>
+        <text class="z z3" x="98" y="18" font-size="15">Z</text>
+      </g>
+      <rect x="104" y="58" width="22" height="16" fill="var(--paper)" stroke="var(--ink)" stroke-width="1" transform="rotate(6 115 66)" />
+      <path d="M107 63 h14 M107 66 h14 M107 69 h9" stroke="var(--muted)" stroke-width="1" transform="rotate(6 115 66)" />
+      <rect x="6" y="74" width="138" height="6" fill="#8c5a3c" stroke="var(--ink)" stroke-width="1.3" />
+      <path d="M16 80 L16 98 M134 80 L134 98" stroke="var(--ink)" stroke-width="3" />
+    </svg>
+  </div>
+</div>
+
+<script>
+  const cameo = document.getElementById('cameo')!;
+  const actor = document.getElementById('cameoActor')!;
+  const bubble = document.getElementById('cameoBubble')!;
+  const OFF = 'chris-daily-cameo-off';
+  const LINES = [
+    '早安！這篇讀得還順嗎？',
+    '記者趕稿中，先跟你打聲招呼！',
+    '有想找的文章，點我問問看。',
+    '要不要聊聊咖啡？我剛買了一包新豆子。',
+    '漂流瓶今天開窗了嗎？',
+    '主編說要多跟讀者互動……嗨！',
+    '這期快截稿了，先走一步！',
+    '迷路中，請問印刷廠怎麼走？',
+  ];
+  // 各場景專屬台詞，其他場景用 LINES
+  // 原地升上來的場景；其他是從左邊經過畫面
+  const STATIC = ['desk', 'eat', 'broke', 'photo', 'nap'];
+  const MODE_LINES: Record<string, string[]> = {
+    eat: ['（嘴裡塞滿）唔……歡迎光臨！', '這家好吃，等我寫進吃喝版。', '第六碗了，主編說可以報公帳。'],
+    broke: ['月底了……白飯配水也是一餐。', '稿費還沒下來，先吃白飯。', '（小聲）讀者可以請我喝杯咖啡嗎？'],
+    chase: ['記者正在被狗追！先走一步！', '牠只是想跟我玩……吧？', '救命！不對，歡迎光臨！'],
+    photo: ['來，看這邊！笑一個！', '這張可以上頭版。', '記者的相機……啊，沒電了。'],
+    nap: ['（驚醒）我沒有在睡！', '記者午睡中，請勿打擾……啊，是讀者。', '截稿日是今天？'],
+    car: ['記者迷路了，但堅持不開導航。', '去買咖啡豆，預算已爆，順路打個招呼！', '這台老爺車比我還資深。'],
+    run: ['記者還在路上！', '記者說快寫好了，上次也這樣說。', '記者：截稿日是今天？'],
+    desk: ['記者：這支程式誰寫的？……喔，是我。', '記者正在「再確認一下」。', '這篇稿子卡住了……你有什麼想看的嗎？', '標題想了一小時還是想不出來。', '啊，有讀者！你覺得下一篇寫什麼好？'],
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  let shown = 0;
+  let dueAt = Date.now() + 20000 + Math.random() * 20000;
+  let lastScroll = Date.now();
+  let chatOpen = false;
+  let running = false;
+  let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
+  // 網址加 ?cameo=run／car／desk／eat／broke 可以立刻叫記者出場（預覽用）
+  const forced = new URLSearchParams(location.search).get('cameo');
+  if (forced) { dismissed = false; dueAt = 0; lastScroll = 0; }
+
+  addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive: true });
+  document.addEventListener('chat:opened', () => { chatOpen = true; });
+  document.getElementById('chatClose')?.addEventListener('click', () => { chatOpen = false; });
+
+  function move(from: number, to: number, ms: number) {
+    const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
+      duration: ms, easing: 'linear', fill: 'forwards',
+    });
+    return anim.finished;
+  }
+
+  async function perform() {
+    running = true;
+    // 吃喝版的文章，飯桌出場機會高一點
+    const modes = ['run', 'chase', 'car', 'desk', 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
+    const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
+    cameo.dataset.mode = mode;
+    cameo.hidden = false;
+    void actor.offsetWidth; // 先排版一次，升上來的動畫才會播
+    const w = innerWidth;
+    const actorW = actor.getBoundingClientRect().width;
+    // 停在讀者正前方偏左，避開右下角的讀者服務專線按鈕
+    const stopX = Math.round(w * (w < 600 ? 0.12 : 0.42) - actorW / 2 + (w < 600 ? actorW / 2 : 0));
+    const speed = mode === 'car' ? 0.09 : mode === 'chase' ? 0.7 : 0.55; // px/ms
+    // 一半機會說場景台詞，一半說通用台詞
+    const lines = MODE_LINES[mode] && Math.random() < 0.7 ? MODE_LINES[mode] : LINES;
+    bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+
+    if (STATIC.includes(mode)) {
+      // 從底下升上來忙一陣子（抓頭苦思／大吃大喝），再抬頭打招呼
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add(reduce ? 'fade-in' : 'rise', 'thinking');
+      await wait(3200);
+      cameo.classList.remove('thinking');
+      cameo.classList.add('greet');
+      await wait(5000);
+      cameo.classList.remove('greet', 'rise', 'fade-in');
+      await wait(500);
+    } else if (reduce) {
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add('fade-in', 'greet');
+      await wait(5000);
+      cameo.classList.remove('fade-in', 'greet');
+      await wait(400);
+    } else {
+      cameo.classList.add('moving');
+      await move(-actorW - 10, stopX, (stopX + actorW) / speed);
+      cameo.classList.remove('moving');
+      cameo.classList.add('greet');
+      await wait(5000);
+      cameo.classList.remove('greet');
+      if (dismissed) await wait(150);
+      cameo.classList.add('moving');
+      await move(stopX, w + 20, (w - stopX + 20) / (dismissed ? speed * 3 : speed));
+      cameo.classList.remove('moving');
+    }
+    cameo.hidden = true;
+    shown++;
+    dueAt = Date.now() + 150000 + Math.random() * 90000;
+    running = false;
+  }
+
+  // 每 2 秒看一次：到時間、讀者停下來 4 秒以上、聊天框沒開、分頁在前景，才出場；每頁最多 3 次
+  setInterval(() => {
+    if (running || dismissed || shown >= 3 || chatOpen || document.hidden) return;
+    if (Date.now() < dueAt || Date.now() - lastScroll < 4000) return;
+    perform();
+  }, 2000);
+
+  bubble.addEventListener('click', () => {
+    cameo.classList.remove('greet');
+    document.dispatchEvent(new Event('chat:open'));
+  });
+  document.getElementById('cameoClose')!.addEventListener('click', () => {
+    dismissed = true;
+    localStorage.setItem(OFF, String(Date.now() + 24 * 3600 * 1000));
+    cameo.classList.remove('greet');
+  });
+</script>

@@ -12,7 +12,7 @@
     "astro": "astro",
     "dev:fixtures": "node --env-file=tests/fixtures/fixtures.env node_modules/astro/bin/astro.mjs dev",
     "build:fixtures": "node --env-file=tests/fixtures/fixtures.env node_modules/astro/bin/astro.mjs build --outDir dist-fixtures",
-    "test": "node --test tests/markdown.test.mjs tests/weekly.test.mjs"
+    "test": "node --test tests/markdown.test.mjs tests/weekly.test.mjs tests/chat.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.6",

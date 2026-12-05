@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Masthead from '../components/Masthead.astro';
 import RedPen from '../components/RedPen.astro';
+import ChatBot from '../components/ChatBot.astro';
+import ReporterCameo from '../components/ReporterCameo.astro';
 import { SITE, WEEKLY, url } from '../lib/site';
 
 interface Props {
@@ -59,5 +61,7 @@ const ogImage = new URL(url('og-image.png'), Astro.site);
       </footer>
     </div>
     <RedPen />
+    <ReporterCameo />
+    <ChatBot />
   </body>
 </html>
