@@ -106,6 +106,48 @@ import { url } from '../lib/site';
         <img class="f2" src={url('cameo/nap-2.webp')} width="87" height="106" alt="" loading="lazy" />
         <img class="f3" src={url('cameo/nap-3.webp')} width="87" height="106" alt="" loading="lazy" />
       </div>
+      <!-- 找廁所：夾腿張望、急得跳腳、揮手問路 -->
+      <div class="spr spr-toilet" data-in="toilet" style="--h:104px;--busy:.5s">
+        <img class="f1" src={url('cameo/toilet-1.webp')} width="60" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/toilet-2.webp')} width="60" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/toilet-3.webp')} width="60" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 排隊吃拉麵：踮腳看前面、看錶嘆氣、苦笑揮手 -->
+      <div class="spr spr-ramen" data-in="ramen" style="--h:104px;--busy:1.6s">
+        <img class="f1" src={url('cameo/ramen-1.webp')} width="59" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/ramen-2.webp')} width="59" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/ramen-3.webp')} width="59" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 咖啡又沖苦了：壓愛樂壓、苦到吐舌、舉杯苦笑 -->
+      <div class="spr spr-bitter" data-in="bitter" style="--h:110px;--busy:1.4s">
+        <img class="f1" src={url('cameo/bitter-1.webp')} width="86" height="110" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/bitter-2.webp')} width="86" height="110" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/bitter-3.webp')} width="86" height="110" alt="" loading="lazy" />
+      </div>
+      <!-- 找鑰匙（鑰匙在手上）：翻包、傻眼、抓頭傻笑 -->
+      <div class="spr spr-keys" data-in="keys" style="--h:104px;--busy:1.2s">
+        <img class="f1" src={url('cameo/keys-1.webp')} width="67" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/keys-2.webp')} width="67" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/keys-3.webp')} width="67" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 明天一定開始運動：沙發吃洋芋片、伸懶腰、舉洋芋片 -->
+      <div class="spr spr-sofa" data-in="sofa" style="--h:100px;--busy:1.6s">
+        <img class="f1" src={url('cameo/sofa-1.webp')} width="80" height="100" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/sofa-2.webp')} width="80" height="100" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/sofa-3.webp')} width="80" height="100" alt="" loading="lazy" />
+      </div>
+      <!-- 買咖啡豆預算爆了：聞豆子、看空錢包、尷尬揮手 -->
+      <div class="spr spr-beans" data-in="beans" style="--h:104px;--busy:1.6s">
+        <img class="f1" src={url('cameo/beans-1.webp')} width="58" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/beans-2.webp')} width="58" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/beans-3.webp')} width="58" height="104" alt="" loading="lazy" />
+      </div>
+      <!-- 請假還在回訊息：海灘椅打字、皺眉、勉強揮手 -->
+      <div class="spr spr-vacay" data-in="vacay" style="--h:104px;--busy:1.4s">
+        <img class="f1" src={url('cameo/vacay-1.webp')} width="81" height="104" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/vacay-2.webp')} width="81" height="104" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/vacay-3.webp')} width="81" height="104" alt="" loading="lazy" />
+      </div>
     </div>
   </div>
 </div>
@@ -128,8 +170,16 @@ import { url } from '../lib/site';
   // 各場景專屬台詞，其他場景用 LINES
   // 原地升上來的場景；其他是從左邊經過畫面
   const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
-  const STATIC = ['desk', 'desk2', 'eat', 'broke', 'photo', 'nap', 'review'];
+  const LIFE = ['toilet', 'ramen', 'bitter', 'keys', 'sofa', 'beans', 'vacay'];
+  const STATIC = ['desk', 'desk2', 'eat', 'broke', 'photo', 'nap', 'review', ...LIFE];
   const MODE_LINES: Record<string, string[]> = {
+    toilet: ['記者：廁所在哪裡？', '請問……這附近有廁所嗎？很急！'],
+    ramen: ['記者正在排隊吃拉麵，前面還有 23 人。', '前面還有 22 人……有進步！'],
+    bitter: ['記者的咖啡又沖苦了。', '這杯……是新的風味（苦）。'],
+    keys: ['記者在找鑰匙，鑰匙在手上。', '啊，原來在手上。沒事沒事。'],
+    sofa: ['記者：明天一定開始運動。', '吃完這包就開始，明天。'],
+    beans: ['記者去買咖啡豆了，預算已爆。', '這包豆子好香……錢包好空。'],
+    vacay: ['記者請假了，但還在回訊息。', '我在休假，真的。（打字中）'],
     eat: ['（嘴裡塞滿）唔……歡迎光臨！', '這家好吃，等我寫進吃喝版。', '第六碗了，主編說可以報公帳。'],
     broke: ['月底了……白飯配水也是一餐。', '稿費還沒下來，先吃白飯。', '（小聲）讀者可以請我喝杯咖啡嗎？'],
     deadline: ['主編在後面，我先跑了！', '（主編）稿子呢？', '記者：截稿日是今天？……是今天。'],
@@ -160,7 +210,7 @@ import { url } from '../lib/site';
   let chatOpen = false;
   let running = false;
   let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
-  // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／desk／desk2／eat／broke／photo／nap 可以立刻叫記者出場（預覽用）
+  // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／desk／desk2／eat／broke／photo／nap／toilet／ramen／bitter／keys／sofa／beans／vacay 可以立刻叫記者出場（預覽用）
   const params = new URLSearchParams(location.search);
   const forced = params.get('cameo');
   // ?where=inline／bottom 指定在段落之間或畫面底部（預覽用）
@@ -227,7 +277,7 @@ import { url } from '../lib/site';
   async function perform() {
     running = true;
     // 吃喝版的文章，飯桌出場機會高一點
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
     const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
     cameo.dataset.mode = mode;
     // 以畫面底部為主；文章頁偶爾（約兩成）改在段落之間演出：在讀者正在讀的段落下方撐開一塊，演完再收起來
@@ -259,7 +309,7 @@ import { url } from '../lib/site';
     const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
     const speed = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
     // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
-    const lines = MODE_LINES[mode] && (mode === 'review' || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
+    const lines = MODE_LINES[mode] && (mode === 'review' || LIFE.includes(mode) || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
 
     // 出場方式也隨機：原地場景一半升上來、一半淡入；經過型場景偶爾直接在停點淡入，打完招呼再跑走
