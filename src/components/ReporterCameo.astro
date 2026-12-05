@@ -182,9 +182,12 @@ import { url } from '../lib/site';
     const imgs = [...cameo.querySelectorAll<HTMLImageElement>('.spr')]
       .filter((el) => el.dataset.in!.split(' ').includes(mode))
       .flatMap((el) => [...el.querySelectorAll('img')]);
-    imgs.forEach((i) => { i.loading = 'eager'; });
-    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    // 先讓圖進到版面（看不見）再載入：Safari 不會載 display:none 裡的 lazy 圖，decode 會一直等下去
+    actor.style.visibility = 'hidden';
     cameo.hidden = false;
+    imgs.forEach((i) => { i.loading = 'eager'; });
+    await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), wait(4000)]);
+    actor.style.visibility = '';
     actor.getAnimations().forEach((a) => a.cancel()); // 清掉上一輪停在終點的位移
     void actor.offsetWidth; // 先排版一次，升上來的動畫才會播
     const w = innerWidth;
