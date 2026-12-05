@@ -158,12 +158,43 @@ import { url } from '../lib/site';
   let running = false;
   let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
   // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／desk／desk2／eat／broke／photo／nap 可以立刻叫記者出場（預覽用）
-  const forced = new URLSearchParams(location.search).get('cameo');
+  const params = new URLSearchParams(location.search);
+  const forced = params.get('cameo');
+  // ?where=inline／bottom 指定在段落之間或畫面底部（預覽用）
+  const forcedWhere = params.get('where');
   if (forced) { dismissed = false; dueAt = 0; lastScroll = 0; }
 
   addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive: true });
   document.addEventListener('chat:opened', () => { chatOpen = true; });
   document.getElementById('chatClose')?.addEventListener('click', () => { chatOpen = false; });
+
+  // 找讀者正在讀的段落：底緣落在畫面 35%–90% 高度的文章段落，挑最接近 60% 的那段；找不到就留在底部
+  const home = cameo.parentElement!;
+  function openSlot() {
+    const blocks = [...document.querySelectorAll<HTMLElement>('.article > p, .article > ul, .article > ol, .article > blockquote, .article > figure, .article > table')];
+    const h = innerHeight;
+    const target = blocks
+      .map((el) => ({ el, y: el.getBoundingClientRect().bottom }))
+      .filter(({ y }) => y > h * 0.35 && y < h * 0.9)
+      .sort((a, b) => Math.abs(a.y - h * 0.6) - Math.abs(b.y - h * 0.6))[0];
+    if (!target) return null;
+    const slot = document.createElement('div');
+    slot.className = 'cameo-slot';
+    slot.setAttribute('aria-hidden', 'true');
+    target.el.after(slot);
+    slot.append(cameo);
+    cameo.classList.add('inline');
+    void slot.offsetHeight;
+    slot.classList.add('open');
+    return slot;
+  }
+  async function closeSlot(slot: HTMLElement) {
+    slot.classList.remove('open');
+    await wait(500);
+    cameo.classList.remove('inline');
+    home.append(cameo);
+    slot.remove();
+  }
 
   function move(from: number, to: number, ms: number) {
     const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
@@ -178,21 +209,26 @@ import { url } from '../lib/site';
     const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat'] : [])];
     const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
     cameo.dataset.mode = mode;
+    // 以畫面底部為主；文章頁偶爾（約兩成）改在段落之間演出：在讀者正在讀的段落下方撐開一塊，演完再收起來
+    const slot = (forcedWhere ?? (Math.random() < 0.2 ? 'inline' : 'bottom')) === 'inline' ? openSlot() : null;
+    if (slot) await wait(500);
     // 圖是 lazy 載入，出場前先把這個場景的圖載好，免得跑到一半才冒出來
     const imgs = [...cameo.querySelectorAll<HTMLImageElement>('.spr')]
       .filter((el) => el.dataset.in!.split(' ').includes(mode))
       .flatMap((el) => [...el.querySelectorAll('img')]);
-    imgs.forEach((i) => { i.loading = 'eager'; });
-    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    // 先讓圖進到版面（看不見）再載入：Safari 不會載 display:none 裡的 lazy 圖，decode 會一直等下去
+    actor.style.visibility = 'hidden';
     cameo.hidden = false;
+    imgs.forEach((i) => { i.loading = 'eager'; });
+    await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), wait(4000)]);
+    actor.style.visibility = '';
     actor.getAnimations().forEach((a) => a.cancel()); // 清掉上一輪停在終點的位移
     void actor.offsetWidth; // 先排版一次，升上來的動畫才會播
-    const w = innerWidth;
+    const w = slot ? cameo.clientWidth : innerWidth;
     const actorW = actor.getBoundingClientRect().width;
-    // 停在讀者正前方偏左，避開右下角的讀者服務專線按鈕
-    // 停的位置隨機（手機偏左），不擋到右下角的讀者服務專線按鈕
-    const [lo, hi] = w < 600 ? [0.03, 0.3] : [0.12, 0.5];
-    const stopX = Math.round(Math.min(w * (lo + Math.random() * (hi - lo)), w - actorW - 190));
+    // 停的位置隨機（手機偏左）；在底部時不擋到右下角的讀者服務專線按鈕
+    const [lo, hi] = slot ? [0.05, 0.6] : w < 600 ? [0.03, 0.3] : [0.12, 0.5];
+    const stopX = Math.max(0, Math.round(Math.min(w * (lo + Math.random() * (hi - lo)), w - actorW - (slot ? 10 : 190))));
     // 經過型場景一半機會從右邊往左（圖左右翻轉）
     const rtl = !STATIC.includes(mode) && Math.random() < 0.5;
     cameo.classList.toggle('rtl', rtl);
@@ -262,6 +298,7 @@ import { url } from '../lib/site';
       cameo.classList.remove('moving');
     }
     cameo.hidden = true;
+    if (slot) await closeSlot(slot);
     shown++;
     dueAt = Date.now() + 150000 + Math.random() * 90000;
     running = false;
