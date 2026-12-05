@@ -257,151 +257,68 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 /* ===== 實習記者客串（畫面底下經過） ===== */
 .cameo{position:fixed;left:0;right:0;bottom:0;height:220px;z-index:40;pointer-events:none;overflow:hidden}
 .cameo-actor{position:absolute;bottom:4px;left:0;will-change:transform}
-.cameo-run,.cameo-car,.cameo-desk,.cameo-eat,.cameo-broke,.cameo-dog,.cameo-photo,.cameo-nap,.cameo-editor,.cameo-photog{display:none}
-/* 主編追稿：主編在左、記者在右 */
-.cameo[data-mode="deadline"] .cameo-run{display:block;order:2}
-.cameo[data-mode="deadline"] .cameo-editor{display:block;order:1;margin-right:14px}
-.cameo-editor{position:relative;width:68px;height:102px}
-.cameo-editor img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;visibility:hidden}
-.cameo-editor .f-run1{width:68px;visibility:visible}.cameo-editor .f-run2{width:59px}.cameo-editor .f-greet{width:43px}
-.cameo.moving .cameo-editor .f-run1{animation:cameo-frame-a .36s steps(1) infinite}
-.cameo.moving .cameo-editor .f-run2{animation:cameo-frame-b .36s steps(1) infinite}
-.cameo.greet .cameo-editor img{visibility:hidden;animation:none}
-.cameo.greet .cameo-editor .f-greet{visibility:visible}
-.cameo[data-mode="deadline"] .cameo-say{left:100px}
-/* 攝影看稿：看稿 → 扶額輪流，打招呼時舉相機閃光 */
-.cameo[data-mode="review"] .cameo-photog{display:block}
-.cameo[data-mode="review"] .cameo-actor{bottom:-120px;transition:bottom .5s ease-out}
-.cameo[data-mode="review"].rise .cameo-actor,.cameo[data-mode="review"].fade-in .cameo-actor{bottom:4px}
-.cameo-photog{position:relative;width:54px;height:104px}
-.cameo-photog img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:auto;height:102px;visibility:hidden}
-.cameo-photog .f-read{visibility:visible}
-.cameo.thinking .cameo-photog .f-read{animation:cameo-frame-a 2.4s steps(1) infinite}
-.cameo.thinking .cameo-photog .f-facepalm{animation:cameo-frame-b 2.4s steps(1) infinite}
-.cameo.greet .cameo-photog img{visibility:hidden;animation:none}
-.cameo.greet .cameo-photog .f-shoot{visibility:visible}
-.photog-flash{position:absolute;right:-6px;top:14px;width:26px;height:26px;border-radius:50%;
-  background:radial-gradient(#fffbe0 30%,rgba(255,240,170,0) 70%);opacity:0;pointer-events:none}
-.cameo.greet .photog-flash{animation:cameo-flash 1.2s steps(1) 3}
-.cameo[data-mode="review"] .cameo-say{left:50px}
-.cameo-figs{display:flex;align-items:flex-end}
-.cameo.rtl .cameo-figs{transform:scaleX(-1)}
-/* 淡入淡出出場：原地升上來的場景直接停在底部 */
+.cameo-figs{display:flex;align-items:flex-end;transform-origin:bottom center}
+.cameo.flip .cameo-figs{transform:scaleX(-1)}
+
+/* 角色圖（Gemini 畫）：三格，f1／f2 在移動或忙碌時輪流，f3 是打招呼 */
+.spr{display:none;position:relative;height:var(--h)}
+.spr img{display:block;height:var(--h);width:auto;visibility:hidden;filter:drop-shadow(0 0 1.5px var(--paper))}
+.spr img+img{position:absolute;left:0;bottom:0}
+.spr .f1{visibility:visible}
+.cameo.moving .spr .f1,.cameo.thinking .spr .f1{animation:cameo-frame-a var(--busy) steps(1) infinite}
+.cameo.moving .spr .f2,.cameo.thinking .spr .f2{animation:cameo-frame-b var(--busy) steps(1) infinite}
+.cameo.greet .spr img{visibility:hidden;animation:none}
+.cameo.greet .spr .f3{visibility:visible}
+@keyframes cameo-frame-a{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
+.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:cameo-rumble .5s steps(2) infinite}
+@keyframes cameo-rumble{50%{transform:translateY(-1px)}}
+
+/* 哪個場景顯示哪些角色 */
+.cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-intern,.cameo[data-mode="deadline"] .spr-intern,
+.cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,
+.cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
+.cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap{display:block}
+.cameo[data-mode="chase"] .cameo-dog{display:block;width:60px;height:50px;margin-right:6px}
+.cameo[data-mode="deadline"] .spr-editor{margin-right:14px;order:-1}
+.cameo-dog{order:-2}
+
+/* 原地場景：從底下升上來 */
+.cameo[data-mode="review"] .cameo-actor,.cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="desk2"] .cameo-actor,
+.cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,
+.cameo[data-mode="nap"] .cameo-actor{bottom:-130px;transition:bottom .5s ease-out}
+.cameo.rise .cameo-actor{bottom:4px!important}
+/* 淡入淡出出場 */
 .cameo.fading.fading .cameo-actor{opacity:0;bottom:4px;transition:opacity .6s}
 .cameo.fading.fading.fade-in .cameo-actor{opacity:1}
-.cameo-actor svg{filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 3px var(--paper))}
-.cameo[data-mode="chase"] .cameo-run{display:block;order:2}
-.cameo[data-mode="chase"] .cameo-dog{display:block;width:60px;height:50px;order:1;margin-right:6px}
-.cameo[data-mode="photo"] .cameo-photo{display:block;width:110px;height:100px}
-.cameo[data-mode="nap"] .cameo-nap{display:block;width:150px;height:100px}
-/* 被狗追 */
-.cameo .woof{opacity:0}
+
+/* 小狗（線條畫） */
+.cameo-dog{display:none;filter:drop-shadow(0 0 1.5px var(--paper))}
+.cameo-dog .leg{transform-box:view-box}
+.cameo.moving .cameo-dog .leg-a{animation:cameo-leg .2s ease-in-out infinite alternate}
+.cameo.moving .cameo-dog .leg-b{animation:cameo-leg .2s ease-in-out infinite alternate-reverse}
+@keyframes cameo-leg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 .cameo.moving .cameo-dog .dog-body{animation:cameo-bounce .2s ease-in-out infinite alternate}
-.cameo.moving .cameo-dog .leg-a{animation-duration:.2s}
-.cameo.moving .cameo-dog .leg-b{animation-duration:.2s}
+@keyframes cameo-bounce{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .cameo.greet .cameo-dog .dog-body{animation:cameo-hop .5s ease-in-out infinite alternate}
 @keyframes cameo-hop{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.cameo .woof{opacity:0}
 .cameo.greet .woof,.cameo.moving .woof{animation:cameo-woof .8s steps(1) infinite}
 @keyframes cameo-woof{0%{opacity:1}50%{opacity:0}}
 .cameo .tail{transform-box:fill-box;transform-origin:100% 100%;animation:cameo-tail .25s ease-in-out infinite alternate}
 @keyframes cameo-tail{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
-/* 拍照：閃光燈狂閃 */
-.cameo .flash{opacity:0}
-.cameo.thinking .flash{animation:cameo-flash .45s steps(1) infinite}
+
+/* 資深攝影舉相機時閃一下 */
+.spr-photog::after{content:"";position:absolute;right:-6px;top:14px;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(#fffbe0 30%,rgba(255,240,170,0) 70%);opacity:0;pointer-events:none}
+.cameo.greet .spr-photog::after{animation:cameo-flash 1.2s steps(1) 3}
 @keyframes cameo-flash{0%{opacity:1}30%{opacity:0}}
-.cameo .camera{transform-box:view-box;transform-origin:50px 50px}
-.cameo.thinking .camera{animation:cameo-shutter .45s ease-out infinite}
-@keyframes cameo-shutter{0%{transform:translate(1px,1px)}20%{transform:none}}
-.cameo.greet .cameo-photo .camera{transform:translateY(14px) rotate(20deg);transition:transform .3s}
-/* 午睡：Zzz 飄上去，吵醒後抬頭睜眼 */
-.cameo .awake{opacity:0}
-.cameo .z{opacity:0;animation:cameo-z 2.4s ease-out infinite}
-.cameo .z2{animation-delay:.8s}.cameo .z3{animation-delay:1.6s}
-@keyframes cameo-z{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
-.cameo.greet .zzz{display:none}
-.cameo.greet .awake{opacity:1}
-.cameo.greet .sleep,.cameo.greet .drool{opacity:0}
-.cameo .napper{transform-box:view-box;transform-origin:62px 74px;transition:transform .25s}
-.cameo.greet .napper{transform:translateY(-10px) rotate(-6deg)}
-.cameo[data-mode="nap"] .cameo-say{left:50px}
-.cameo[data-mode="photo"] .cameo-say{left:30px}
-.cameo[data-mode="desk"] .cameo-desk,.cameo[data-mode="eat"] .cameo-eat,.cameo[data-mode="broke"] .cameo-broke{display:block;width:150px;height:100px}
-/* 辦公桌：升上來、抓頭、咖啡冒煙 */
-.cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,.cameo[data-mode="nap"] .cameo-actor{bottom:-110px;transition:bottom .5s ease-out}
-.cameo.rise .cameo-actor,.cameo[data-mode="desk"].fade-in .cameo-actor,.cameo[data-mode="eat"].fade-in .cameo-actor,.cameo[data-mode="broke"].fade-in .cameo-actor,.cameo[data-mode="photo"].fade-in .cameo-actor,.cameo[data-mode="nap"].fade-in .cameo-actor{bottom:0}
-/* 飯桌：筷子扒飯、嘴巴嚼、碗堆晃 */
-.cameo .chew{transform-box:view-box;transform-origin:68px 52px}
-.cameo.thinking .chew{animation:cameo-chew .3s ease-in-out infinite alternate}
-@keyframes cameo-chew{from{transform:rotate(-10deg)}to{transform:rotate(6deg)}}
-.cameo .mouth{transform-box:fill-box;transform-origin:center}
-.cameo.thinking .mouth{animation:cameo-mouth .3s ease-in-out infinite alternate}
-@keyframes cameo-mouth{from{transform:scale(1,.4)}to{transform:scale(1.1,1.1)}}
-.cameo .bowls{transform-box:fill-box;transform-origin:50% 100%}
-.cameo.thinking .bowls{animation:cameo-wobble 1.6s ease-in-out infinite}
-@keyframes cameo-wobble{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
-.cameo.greet .chew{transform:rotate(-25deg);transition:transform .3s}
-.cameo.greet .cameo-eat .hat{transform:translateY(-6px) rotate(-22deg)}
-.cameo[data-mode="eat"] .cameo-say{left:36px}
-/* 月底：扒得很慢、冒冷汗 */
-.cameo.thinking .chew.slow{animation-duration:1.1s}
-.cameo .chew.slow{transform-origin:74px 54px}
-.cameo .sweat{animation:cameo-sweat 2s ease-in infinite}
-@keyframes cameo-sweat{0%{transform:translateY(0);opacity:1}80%{transform:translateY(6px);opacity:.8}100%{transform:translateY(8px);opacity:0}}
-.cameo.greet .cameo-broke .hat{transform:translateY(-5px) rotate(-16deg)}
-.cameo[data-mode="broke"] .cameo-say{left:44px}
-.cameo .scratch{transform-box:view-box;transform-origin:72px 50px}
-.cameo.thinking .scratch{animation:cameo-scratch .22s ease-in-out infinite alternate}
-@keyframes cameo-scratch{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
-.cameo.greet .scratch{transform:rotate(-18deg) translate(2px,-4px);transition:transform .3s}
-.cameo .steam{animation:cameo-steam 2s ease-in-out infinite}
-@keyframes cameo-steam{0%,100%{opacity:.2}50%{opacity:.8}}
-.cameo.thinking .cameo-desk .eye{animation:none;transform:scaleY(.25)}
-.cameo[data-mode="desk"] .cameo-say{left:40px}
-.cameo[data-mode="run"] .cameo-run{display:block}
-.cameo-run{position:relative;width:66px;height:100px}
-.cameo-run img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;visibility:hidden}
-.cameo-run .f-run1{width:65px}.cameo-run .f-run2{width:59px}.cameo-run .f-greet{width:56px}
-.cameo-run .f-run1{visibility:visible}
-.cameo.moving .cameo-run .f-run1{animation:cameo-frame-a .36s steps(1) infinite}
-.cameo.moving .cameo-run .f-run2{animation:cameo-frame-b .36s steps(1) infinite}
-@keyframes cameo-frame-a{0%{visibility:visible}50%{visibility:hidden}}
-@keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
-.cameo.greet .cameo-run img{visibility:hidden;animation:none}
-.cameo.greet .cameo-run .f-greet{visibility:visible}
-.cameo-actor img{filter:drop-shadow(0 0 1.5px var(--paper))}
-.cameo[data-mode="car"] .cameo-car{display:block;width:170px;height:92px}
-.cameo .hat{transform-box:fill-box;transform-origin:20% 100%;transition:transform .35s}
-.cameo-run .eye,.cameo-car .eye{animation:cameo-blink 3.5s infinite;transform-box:fill-box;transform-origin:center}
-@keyframes cameo-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-/* 跑步：雙腳交替、外套甩動、身體上下 */
-.cameo .leg{transform-box:view-box;transform-origin:39px 64px}
-.cameo.moving .leg-a{animation:cameo-leg .32s ease-in-out infinite alternate}
-.cameo.moving .leg-b{animation:cameo-leg .32s ease-in-out infinite alternate-reverse}
-@keyframes cameo-leg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
-.cameo .coat{transform-box:view-box;transform-origin:31px 46px}
-.cameo.moving .coat{animation:cameo-coat .32s ease-in-out infinite alternate}
-@keyframes cameo-coat{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
-.cameo.moving .cameo-run{animation:cameo-bounce .32s ease-in-out infinite alternate}
-@keyframes cameo-bounce{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-/* 老爺車：輪子轉、排氣、車身微震 */
-.cameo .wheel{transform-box:view-box}
-.cameo.moving .wheel{animation:cameo-wheel 1.2s linear infinite}
-@keyframes cameo-wheel{to{transform:rotate(360deg)}}
-.cameo .puff{opacity:0}
-.cameo.moving .puff{animation:cameo-puff 1.4s ease-out infinite}
-.cameo.moving .puff.p2{animation-delay:.7s}
-@keyframes cameo-puff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-14px,-8px) scale(1.8)}}
-.cameo.moving .cameo-car{animation:cameo-rumble .5s steps(2) infinite}
-@keyframes cameo-rumble{50%{transform:translateY(-1px)}}
-/* 打招呼：掀帽子、點頭 */
-.cameo.greet .hat{transform:translateY(-6px) rotate(-22deg)}
-.cameo.greet .cameo-desk .hat{transform:translateY(-6px) rotate(-22deg)}
-.cameo.greet .driver{animation:cameo-nod 1s ease-in-out 2;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes cameo-nod{0%,100%{transform:rotate(0)}40%{transform:rotate(6deg)}}
+
 /* 對話泡泡 */
 .cameo-say{position:absolute;bottom:calc(100% - 4px);left:30px;opacity:0;transform:translateY(6px);
   transition:opacity .25s,transform .25s;pointer-events:none}
-.cameo[data-mode="car"] .cameo-say{left:70px}
+.cameo[data-mode="chase"] .cameo-say,.cameo[data-mode="deadline"] .cameo-say{left:90px}
+.cameo.rtl[data-mode="chase"] .cameo-say,.cameo.rtl[data-mode="deadline"] .cameo-say{left:0}
 .cameo.greet .cameo-say{opacity:1;transform:none;pointer-events:auto}
 .cameo-bubble{font:inherit;font-family:"Iansui","Noto Serif TC",serif;font-size:14px;line-height:1.5;
   width:max-content;max-width:210px;text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);
@@ -411,28 +328,16 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo-close{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;
   font-size:11px;line-height:1;cursor:pointer;background:var(--paper);color:var(--muted);
   border:1px solid var(--muted);padding:0}
+
 @media (max-width:600px){
-  .cameo-run,.cameo-editor,.cameo-photog{scale:.8;transform-origin:bottom center}
-  .cameo[data-mode="car"] .cameo-car{width:128px;height:69px}
-  .cameo[data-mode="car"] .cameo-say{left:50px}
-  .cameo[data-mode="desk"] .cameo-desk,.cameo[data-mode="eat"] .cameo-eat,.cameo[data-mode="broke"] .cameo-broke,.cameo[data-mode="nap"] .cameo-nap{width:120px;height:80px}
-  .cameo[data-mode="photo"] .cameo-photo{width:88px;height:80px}
-  .cameo[data-mode="chase"] .cameo-dog{width:45px;height:38px}
-  .cameo-say{left:20px}
+  .cameo-figs{scale:.8}
+  .cameo-say{left:16px}
   .cameo-bubble{font-size:13px;max-width:180px}
 }
 @media (prefers-reduced-motion:reduce){
   .cameo-actor{opacity:0;transition:opacity .4s}
   .cameo.fade-in .cameo-actor{opacity:1}
-  .cameo .hat{transition:none}
-  .cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,.cameo[data-mode="nap"] .cameo-actor{transition:opacity .4s}
-  .cameo.thinking .flash{animation:none;opacity:.6}
-  .cameo .z,.cameo .tail,.cameo.thinking .camera{animation:none}
-  .cameo .z{opacity:.8}
-  .cameo .sweat{animation:none}
-  .cameo.thinking .scratch,.cameo .steam,.cameo.thinking .chew,.cameo.thinking .mouth,.cameo.thinking .bowls{animation:none}
-  .cameo.greet .driver,.cameo.moving .cameo-run{animation:none}
-  .cameo.greet .photog-flash{animation:none}
+  .cameo.thinking .spr img,.cameo .tail,.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:none}
+  .cameo.greet .spr-photog::after,.cameo.greet .woof{animation:none}
 }
 @media print{.cameo{display:none}}
-.cameo[data-mode="chase"] .cameo-say{left:100px}
