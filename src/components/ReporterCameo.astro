@@ -199,6 +199,24 @@ import { url } from '../lib/site';
     slot.remove();
   }
 
+  // 泡泡永遠留在客串區內：記者跑到邊邊、或畫面太窄時，把泡泡往內推（每一幀檢查）
+  const say = cameo.querySelector<HTMLElement>('.cameo-say')!;
+  function keepBubbleInside() {
+    if (!cameo.hidden) {
+      const box = cameo.getBoundingClientRect();
+      const cur = parseFloat(say.style.getPropertyValue('--dx') || '0');
+      const r = say.getBoundingClientRect();
+      const left = r.left - cur;
+      const right = r.right - cur + 10; // ✕ 按鈕凸出 8px
+      let dx = 0;
+      if (right + dx > box.right - 6) dx = box.right - 6 - right;
+      if (left + dx < box.left + 6) dx = box.left + 6 - left;
+      say.style.setProperty('--dx', `${Math.round(dx)}px`);
+    }
+    requestAnimationFrame(keepBubbleInside);
+  }
+  requestAnimationFrame(keepBubbleInside);
+
   function move(from: number, to: number, ms: number) {
     const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
       duration: ms, easing: 'linear', fill: 'forwards',

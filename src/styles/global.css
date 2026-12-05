@@ -262,7 +262,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 
 /* 段落之間演出：撐開一塊空間，記者跟著文章捲動 */
 .cameo-slot{position:relative;height:0;overflow:hidden;transition:height .5s ease}
-.cameo-slot.open{height:180px}
+.cameo-slot.open{height:240px}
 .cameo.inline{position:absolute;inset:0;height:auto;z-index:auto}
 @media (prefers-reduced-motion:reduce){.cameo-slot{transition:none}}
 
@@ -303,7 +303,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @keyframes cameo-flash{0%{opacity:1}30%{opacity:0}}
 
 /* 對話泡泡 */
-.cameo-say{position:absolute;bottom:calc(100% - 4px);left:30px;opacity:0;transform:translateY(6px);
+.cameo-say{position:absolute;bottom:calc(100% - 4px);left:30px;opacity:0;transform:translateY(6px);translate:var(--dx,0) 0;
   transition:opacity .25s,transform .25s;pointer-events:none}
 .cameo[data-mode^="chase"] .cameo-say,.cameo[data-mode="deadline"] .cameo-say{left:90px}
 .cameo.rtl[data-mode^="chase"] .cameo-say,.cameo.rtl[data-mode="deadline"] .cameo-say{left:0}
