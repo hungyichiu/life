@@ -284,7 +284,11 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   background:radial-gradient(#fffbe0 30%,rgba(255,240,170,0) 70%);opacity:0;pointer-events:none}
 .cameo.greet .photog-flash{animation:cameo-flash 1.2s steps(1) 3}
 .cameo[data-mode="review"] .cameo-say{left:50px}
-.cameo-actor{display:flex;align-items:flex-end}
+.cameo-figs{display:flex;align-items:flex-end}
+.cameo.rtl .cameo-figs{transform:scaleX(-1)}
+/* 淡入淡出出場：原地升上來的場景直接停在底部 */
+.cameo.fading.fading .cameo-actor{opacity:0;bottom:4px;transition:opacity .6s}
+.cameo.fading.fading.fade-in .cameo-actor{opacity:1}
 .cameo-actor svg{filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 3px var(--paper))}
 .cameo[data-mode="chase"] .cameo-run{display:block;order:2}
 .cameo[data-mode="chase"] .cameo-dog{display:block;width:60px;height:50px;order:1;margin-right:6px}

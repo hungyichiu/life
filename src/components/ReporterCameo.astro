@@ -9,6 +9,7 @@ import { url } from '../lib/site';
       <button type="button" class="cameo-bubble" id="cameoBubble" tabindex="-1"></button>
       <button type="button" class="cameo-close" id="cameoClose" tabindex="-1" title="今天先別出現">✕</button>
     </div>
+    <div class="cameo-figs">
 
     <!-- 跑步版（Gemini 畫的實習記者）：跑步兩格交替，停下來換掀帽子那格 -->
     <div class="cameo-run">
@@ -215,6 +216,7 @@ import { url } from '../lib/site';
       <img class="f-shoot" src={url('cameo/photog-shoot.webp')} width="102" height="203" alt="" />
       <span class="photog-flash"></span>
     </div>
+    </div>
   </div>
 </div>
 
@@ -252,6 +254,7 @@ import { url } from '../lib/site';
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   let shown = 0;
+  const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
   let dueAt = Date.now() + 20000 + Math.random() * 20000;
   let lastScroll = Date.now();
   let chatOpen = false;
@@ -279,26 +282,52 @@ import { url } from '../lib/site';
     const mode = forced ?? modes[Math.floor(Math.random() * modes.length)];
     cameo.dataset.mode = mode;
     cameo.hidden = false;
+    actor.getAnimations().forEach((a) => a.cancel()); // 清掉上一輪停在終點的位移
     void actor.offsetWidth; // 先排版一次，升上來的動畫才會播
     const w = innerWidth;
     const actorW = actor.getBoundingClientRect().width;
     // 停在讀者正前方偏左，避開右下角的讀者服務專線按鈕
-    const stopX = Math.round(w * (w < 600 ? 0.12 : 0.42) - actorW / 2 + (w < 600 ? actorW / 2 : 0));
+    // 停的位置隨機（手機偏左），不擋到右下角的讀者服務專線按鈕
+    const [lo, hi] = w < 600 ? [0.03, 0.3] : [0.12, 0.5];
+    const stopX = Math.round(Math.min(w * (lo + Math.random() * (hi - lo)), w - actorW - 190));
+    // 用 Gemini 角色的場景偶爾從右邊往左跑（圖左右翻轉）；老爺車上有字，不翻
+    const rtl = ['run', 'chase', 'deadline'].includes(mode) && Math.random() < 0.5;
+    cameo.classList.toggle('rtl', rtl);
+    const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
     const speed = mode === 'car' ? 0.09 : mode === 'chase' || mode === 'deadline' ? 0.7 : 0.55; // px/ms
     // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
     const lines = MODE_LINES[mode] && (mode === 'review' || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
 
+    // 出場方式也隨機：原地場景一半升上來、一半淡入；經過型場景偶爾直接在停點淡入，打完招呼再跑走
+    const fadeIn = reduce || Math.random() < (STATIC.includes(mode) ? 0.5 : 0.25);
+    cameo.classList.toggle('fading', fadeIn);
+    void actor.offsetWidth;
+
     if (STATIC.includes(mode)) {
-      // 從底下升上來忙一陣子（抓頭苦思／大吃大喝），再抬頭打招呼
+      // 升上來或淡入，忙一陣子（抓頭苦思／大吃大喝），再抬頭打招呼
       actor.style.transform = `translateX(${stopX}px)`;
-      cameo.classList.add(reduce ? 'fade-in' : 'rise', 'thinking');
+      cameo.classList.add(fadeIn ? 'fade-in' : 'rise', 'thinking');
       await wait(3200);
       cameo.classList.remove('thinking');
       cameo.classList.add('greet');
       await wait(5000);
       cameo.classList.remove('greet', 'rise', 'fade-in');
-      await wait(500);
+      await wait(600);
+    } else if (fadeIn) {
+      actor.style.transform = `translateX(${stopX}px)`;
+      cameo.classList.add('fade-in', 'greet');
+      await wait(5000);
+      cameo.classList.remove('greet');
+      if (reduce) {
+        cameo.classList.remove('fade-in');
+        await wait(600);
+      } else {
+        cameo.classList.remove('fading');
+        cameo.classList.add('moving');
+        await move(stopX, exit, Math.abs(exit - stopX) / speed);
+        cameo.classList.remove('moving', 'fade-in');
+      }
     } else if (reduce) {
       actor.style.transform = `translateX(${stopX}px)`;
       cameo.classList.add('fade-in', 'greet');
@@ -307,14 +336,14 @@ import { url } from '../lib/site';
       await wait(400);
     } else {
       cameo.classList.add('moving');
-      await move(-actorW - 10, stopX, (stopX + actorW) / speed);
+      await move(enter, stopX, Math.abs(stopX - enter) / speed);
       cameo.classList.remove('moving');
       cameo.classList.add('greet');
       await wait(5000);
       cameo.classList.remove('greet');
       if (dismissed) await wait(150);
       cameo.classList.add('moving');
-      await move(stopX, w + 20, (w - stopX + 20) / (dismissed ? speed * 3 : speed));
+      await move(stopX, exit, Math.abs(exit - stopX) / (dismissed ? speed * 3 : speed));
       cameo.classList.remove('moving');
     }
     cameo.hidden = true;
@@ -323,9 +352,9 @@ import { url } from '../lib/site';
     running = false;
   }
 
-  // 每 2 秒看一次：到時間、讀者停下來 4 秒以上、聊天框沒開、分頁在前景，才出場；每頁最多 3 次
+  // 每 2 秒看一次：到時間、讀者停下來 4 秒以上、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
   setInterval(() => {
-    if (running || dismissed || shown >= 3 || chatOpen || document.hidden) return;
+    if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
     if (Date.now() < dueAt || Date.now() - lastScroll < 4000) return;
     perform();
   }, 2000);
