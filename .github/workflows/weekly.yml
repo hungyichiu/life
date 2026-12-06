@@ -2,7 +2,7 @@ name: 週報自動上稿
 
 on:
   schedule:
-    - cron: '23 5 * * *' # 每天台灣 13:23（Gemini 週報約 11:00 寄出）
+    - cron: '27 1 * * *' # 每天台灣 09:27（Gemini 週報約 09:00 寄出）
   push: # 改到上稿流程本身時也跑一次（第一次合併就會上稿今天這批）
     branches: [main]
     paths: ['.github/workflows/weekly.yml', 'scripts/weekly/**']
