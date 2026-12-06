@@ -7,6 +7,7 @@ created: 2026-11-12
 publish: true
 book: 原子習慣
 quote: 每天進步一點。
+series: atomic
 ---
 
 假內文。

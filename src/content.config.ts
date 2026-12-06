@@ -17,6 +17,7 @@ const life = defineCollection({
     mood: z.string().optional(), // 本期心情氣象，可用 emoji 開頭
     book: z.string().optional(), // 書背上的書名；有這欄才上書架
     quote: z.string().optional(), // 書架金句
+    series: z.string().optional(), // 系列代號；同代號的文章依日期串成系列，書架上同一本書只放一本
   }),
 });
 
