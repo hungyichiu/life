@@ -10,7 +10,7 @@ import { url } from '../lib/site';
       <button type="button" class="cameo-close" id="cameoClose" tabindex="-1" title="今天先別出現">✕</button>
     </div>
     <div class="cameo-figs">
-      <!-- 被狗追：柯基追著記者跑（一路跑過去不停） -->
+      <!-- 被狗追：柯基追著記者跑（跑到中間原地跑一陣子再跑走） -->
       <div class="spr spr-corgi" data-in="chase" style="--h:100px;--busy:.3s">
         <img class="f1" src={url('cameo/corgi-1.webp')} width="123" height="100" alt="" loading="lazy" />
         <img class="f2" src={url('cameo/corgi-2.webp')} width="123" height="100" alt="" loading="lazy" />
@@ -268,12 +268,11 @@ import { url } from '../lib/site';
   requestAnimationFrame(keepBubbleInside);
 
   // 吃喝版的文章，飯桌出場機會高一點
-  // first：來訪第一場不抽被狗追（一路跑過、不會停下來打招呼，太快就不見了）
-  function chooseMode(first = false) {
-    const modes = ['run', ...(first ? [] : [pick(['chase', 'chase2', 'chase3'])]), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
+  function chooseMode() {
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
     return modes[Math.floor(Math.random() * modes.length)];
   }
-  let nextMode = chooseMode(firstOfVisit);
+  let nextMode = chooseMode();
   // 來訪第一場要在 1 秒左右出現：一進站就先載好這一場的圖
   if ((firstOfVisit || forced) && !dismissed) {
     const m = forced ?? nextMode;
@@ -293,10 +292,9 @@ import { url } from '../lib/site';
     running = true;
     const mode = forced ?? nextMode;
     nextMode = chooseMode();
-    // 來訪第一場多停一會兒：讀者剛進站還在看版面，5 秒太快就走了
-    const first = firstOfVisit && shown === 0;
-    const hold = first ? 10000 : 5000;
-    const busy = first ? 4500 : 3200;
+    // 整場控制在 8–13 秒：原地場景忙 3.2 秒＋打招呼 5 秒；經過型的進出加起來最多 5 秒，停下來打招呼 7.5 秒
+    const hold = STATIC.includes(mode) ? 5000 : 7500;
+    const busy = 3200; // 原地場景先忙一陣子
     cameo.dataset.mode = mode;
     // 以畫面底部為主；文章頁偶爾（約兩成）改在段落之間演出：在讀者正在讀的段落下方撐開一塊，演完再收起來
     const slot = (forcedWhere ?? (Math.random() < 0.2 ? 'inline' : 'bottom')) === 'inline' ? openSlot() : null;
@@ -325,7 +323,9 @@ import { url } from '../lib/site';
     const facesLeft = mode === 'car2' || mode === 'car3';
     cameo.classList.toggle('flip', rtl !== facesLeft);
     const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
-    const speed = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
+    const base = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
+    // 寬螢幕上老爺車、散步走太久：進出總共最多 5 秒
+    const speed = Math.max(base, Math.abs(exit - enter) / 5000);
     // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
     const lines = MODE_LINES[mode] && (mode === 'review' || LIFE.includes(mode) || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
@@ -346,14 +346,15 @@ import { url } from '../lib/site';
       cameo.classList.remove('greet', 'rise', 'fade-in');
       await wait(600);
     } else if (mode.startsWith('chase') && !reduce) {
-      // 被狗追：停不下來，一路跑過去，經過時邊跑邊喊
+      // 被狗追：不會停下來打招呼
+      // 跑進來、在畫面中間原地跑一陣子（邊跑邊喊），再跑走
       cameo.classList.add('moving');
-      const total = Math.abs(exit - enter) / speed;
-      const talk = window.setTimeout(() => cameo.classList.add('talk'), total * 0.2);
-      const hush = window.setTimeout(() => cameo.classList.remove('talk'), total * 0.85);
-      await move(enter, exit, total);
-      clearTimeout(talk); clearTimeout(hush);
-      cameo.classList.remove('moving', 'talk');
+      await move(enter, stopX, Math.abs(stopX - enter) / speed);
+      cameo.classList.add('talk');
+      await wait(5500);
+      cameo.classList.remove('talk');
+      await move(stopX, exit, Math.abs(exit - stopX) / speed);
+      cameo.classList.remove('moving');
     } else if (fadeIn) {
       actor.style.transform = `translateX(${stopX}px)`;
       cameo.classList.add('fade-in', 'greet');
