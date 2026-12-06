@@ -17,6 +17,7 @@ created: 2026-11-28
 status: active
 area: life
 publish: true
+image: ./_assets/drift-bottle-share.png
 ---
 
 [[play/drift-bottle-launch|漂流瓶]]上線第二天，這次更新的重點是==窗邊這個房間變大了==：可以轉頭看兩側牆面，也可以湊近窗邊聽海。

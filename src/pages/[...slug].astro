@@ -12,10 +12,10 @@ const at = series.findIndex((a) => a.id === entry.id);
 const prev = at > 0 ? series[at - 1] : undefined;
 const next = at >= 0 && at < series.length - 1 ? series[at + 1] : undefined;
 const { Content } = await render(entry);
-const { title, description, created, tags, keywords } = entry.data;
+const { title, description, created, tags, keywords, image } = entry.data;
 const section = sectionOf(entry);
 ---
-<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }}>
+<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }} ogImage={image}>
   <main>
     <article class="article">
       {section && <div class="kicker">{section.name}</div>}
