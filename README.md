@@ -6,6 +6,7 @@
 - 本機預覽：`npm run dev`，網址 `http://localhost:4321/life/`。
 - 看多篇時的版面：`npm run dev:fixtures`（用 `tests/fixtures/content` 的假資料）。
 - 測試 Markdown 轉換：`npm test`。
+- 英文版：放在 `<分版>/en/<和中文版同檔名>.md`，frontmatter 加 `lang: en`。文章頂端自動出現中/English 切換；英文版不進頭版、分版列表、RSS。
 
 需要 Node 22.23.4 以上。
 

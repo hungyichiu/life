@@ -62,6 +62,7 @@ export const url = (path = '') => `${import.meta.env.BASE_URL.replace(/\/$/, '')
 
 const isIndex = (e: Entry) => /(^|[\\/])index\.md$/.test(e.filePath ?? '');
 const isLive = (e: Entry) => e.data.publish && e.data.status !== 'draft';
+const isEnglish = (e: Entry) => e.data.lang === 'en';
 
 export const sectionOf = (e: Entry) => SECTIONS.find((s) => s.key === e.id.split('/')[0]);
 
@@ -69,9 +70,21 @@ export const sectionOf = (e: Entry) => SECTIONS.find((s) => s.key === e.id.split
 export async function getArticles() {
   const all = await getCollection('life');
   return all
-    .filter((e) => isLive(e) && !isIndex(e))
+    .filter((e) => isLive(e) && !isIndex(e) && !isEnglish(e))
     .sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
 }
+
+/** 英文版文章（<分版>/en/<檔名>.md）：不進頭版、分版列表、RSS，只從中文版的切換連結進去 */
+export async function getEnglishArticles() {
+  const all = await getCollection('life');
+  return all
+    .filter((e) => isLive(e) && !isIndex(e) && isEnglish(e))
+    .sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
+}
+
+/** 中文版 read/x ↔ 英文版 read/en/x */
+export const englishIdOf = (id: string) => id.replace(/^([^/]+)\//, '$1/en/');
+export const chineseIdOf = (id: string) => id.replace(/^([^/]+)\/en\//, '$1/');
 
 /** 同系列的文章，舊的在前（第一篇在最上面） */
 export function seriesOf(entry: Entry, articles: Entry[]) {
@@ -112,6 +125,14 @@ export function headlineHtml(title: string) {
   const i = title.indexOf('：');
   if (i < 0) return escapeHtml(title);
   return `${escapeHtml(title.slice(0, i + 1))}<span class="headline-sub">${escapeHtml(title.slice(i + 1))}</span>`;
+}
+
+export function readingMinutesEn(body = '') {
+  return Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 220));
+}
+
+export function formatDateEn(d: Date) {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
 export function readingMinutes(body = '') {

@@ -16,14 +16,16 @@ interface Props {
   keywords?: string[];
   article?: { published: Date };
   ogImage?: { src: string; width: number; height: number };
+  lang?: 'zh' | 'en';
+  alternate?: { zh: string; en: string }; // 中英版互為翻譯時的兩個網址
 }
-const { title, description = SITE.description, home = false, active, issue, issueDate, keywords, article, ogImage: customOg } = Astro.props;
+const { title, description = SITE.description, home = false, active, issue, issueDate, keywords, article, ogImage: customOg, lang = 'zh', alternate } = Astro.props;
 const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name} ${SITE.nameZh}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
 ---
 <!doctype html>
-<html lang="zh-Hant">
+<html lang={lang === 'en' ? 'en' : 'zh-Hant'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,12 +33,14 @@ const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
     <meta name="description" content={description} />
     {keywords?.length ? <meta name="keywords" content={keywords.join(', ')} /> : null}
     <link rel="canonical" href={canonical} />
+    {alternate && <link rel="alternate" hreflang="zh-Hant" href={new URL(alternate.zh, Astro.site)} />}
+    {alternate && <link rel="alternate" hreflang="en" href={new URL(alternate.en, Astro.site)} />}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('rss.xml')} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}．${WEEKLY.name}`} href={url(`${WEEKLY.key}/rss.xml`)} />
     <meta name="follow.it-verification-code" content="pZG1XgyudYTLMF0UrWNW" />
     <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_TW'} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? fullTitle} />
     <meta property="og:description" content={description} />
