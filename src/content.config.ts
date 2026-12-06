@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 // life/ 透過 content junction 讀進來；LIFE_CONTENT 可換成測試用假資料
 const life = defineCollection({
   loader: glob({ pattern: ['**/*.md', '!_assets/**'], base: process.env.LIFE_CONTENT ?? './content' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string().optional(),
     keywords: z.array(z.string()).optional(),
@@ -17,6 +17,7 @@ const life = defineCollection({
     mood: z.string().optional(), // 本期心情氣象，可用 emoji 開頭
     book: z.string().optional(), // 書背上的書名；有這欄才上書架
     quote: z.string().optional(), // 書架金句
+    image: image().optional(), // 分享預覽圖（FB、LINE），沒填就用全站的 og-image.png；建議 1200×630
   }),
 });
 
