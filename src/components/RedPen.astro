@@ -5,12 +5,22 @@
   import { annotate } from 'rough-notation';
 
   let marks: { remove(): void }[] = [];
+
+  // rough-notation 把 SVG 插在標記旁邊、用 absolute 定位，座標是畫的當下量的。
+  // 如果它的定位基準是整頁，上方版面一被推開（實習記者在段落間插進來、圖片載入），
+  // 字往下移、圈卻留在原地。讓標記所在的段落當定位基準，圈就會跟著段落一起移動。
+  function anchor(el: HTMLElement) {
+    let box = el.parentElement;
+    while (box && box !== document.body && getComputedStyle(box).display.startsWith('inline')) box = box.parentElement;
+    if (box && box !== document.body && getComputedStyle(box).position === 'static') box.style.position = 'relative';
+  }
   function draw() {
     marks.forEach((m) => m.remove());
     marks = [];
     const color = getComputedStyle(document.documentElement).getPropertyValue('--red').trim();
     const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll<HTMLElement>('mark-red').forEach((el) => {
+      anchor(el);
       const circle = el.dataset.type === 'circle';
       const a = annotate(el, {
         type: circle ? 'circle' : 'underline',
