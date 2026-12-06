@@ -73,6 +73,26 @@ export async function getArticles() {
     .sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
 }
 
+/** 同系列的文章，舊的在前（第一篇在最上面） */
+export function seriesOf(entry: Entry, articles: Entry[]) {
+  const key = entry.data.series;
+  if (!key) return [];
+  return articles
+    .filter((a) => a.data.series === key)
+    .sort((a, b) => a.data.created.getTime() - b.data.created.getTime() || a.id.localeCompare(b.id));
+}
+
+/** 書架：每本書一本書背，指向那本書最早的一篇（系列第一篇）；新上架的書在前 */
+export function shelfBooks(articles: Entry[]) {
+  const first = new Map<string, Entry>();
+  for (const a of articles) {
+    if (!a.id.startsWith('read/') || !a.data.book) continue;
+    const cur = first.get(a.data.book);
+    if (!cur || a.data.created < cur.data.created) first.set(a.data.book, a);
+  }
+  return [...first.values()].sort((a, b) => b.data.created.getTime() - a.data.created.getTime());
+}
+
 export async function getSectionDescription(key: string) {
   const all = await getCollection('life');
   return all.find((e) => e.id === key && isIndex(e))?.data.description ?? '';

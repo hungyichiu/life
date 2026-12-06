@@ -1,13 +1,16 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { formatDate, getArticles, headlineHtml, readingMinutes, sectionOf, url } from '../lib/site';
+import { formatDate, getArticles, headlineHtml, readingMinutes, sectionOf, seriesOf, url } from '../lib/site';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
-  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry, latest: articles[0], count: articles.length } }));
+  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry, latest: articles[0], count: articles.length, series: seriesOf(entry, articles) } }));
 }
-const { entry, latest, count } = Astro.props;
+const { entry, latest, count, series } = Astro.props;
+const at = series.findIndex((a) => a.id === entry.id);
+const prev = at > 0 ? series[at - 1] : undefined;
+const next = at >= 0 && at < series.length - 1 ? series[at + 1] : undefined;
 const { Content } = await render(entry);
 const { title, description, created, tags, keywords, image } = entry.data;
 const section = sectionOf(entry);
@@ -21,6 +24,20 @@ const section = sectionOf(entry);
       <div class="byline">本報特派員 Chris　｜　{formatDate(created)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>
       <Content />
       <div class="end">— 完 —</div>
+      {series.length > 1 && (
+        <nav class="series" aria-label="本系列">
+          <div class="series-head">本系列共 {series.length} 篇{entry.data.book && <>・《{entry.data.book}》</>}</div>
+          <ol>
+            {series.map((a) => (
+              <li>{a.id === entry.id ? <b aria-current="page">{a.data.title}</b> : <a href={url(`${a.id}/`)}>{a.data.title}</a>}</li>
+            ))}
+          </ol>
+          <div class="series-nav">
+            {prev ? <a href={url(`${prev.id}/`)}>← 上一篇</a> : <span />}
+            {next ? <a href={url(`${next.id}/`)}>下一篇 →</a> : <span />}
+          </div>
+        </nav>
+      )}
       <div class="after">
         <span>
           {section && <>分類：<a href={url(`${section.key}/`)}>{section.name}</a></>}

@@ -5,11 +5,11 @@ import ClipWall from '../components/ClipWall.astro';
 import BookShelf from '../components/BookShelf.astro';
 import Trail from '../components/Trail.astro';
 import ReporterStatus from '../components/ReporterStatus.astro';
-import { MIN_FOR_SHELF, MIN_FOR_WALL, getArticles } from '../lib/site';
+import { MIN_FOR_SHELF, MIN_FOR_WALL, getArticles, shelfBooks } from '../lib/site';
 
 const articles = await getArticles();
 const n = articles.length;
-const books = articles.filter((a) => a.id.startsWith('read/') && a.data.book);
+const books = shelfBooks(articles);
 const extra = n >= MIN_FOR_WALL
   ? `本報累計刊出 ${n} 篇，`
   : `本報創刊，全報目前只有${n === 1 ? '一' : ` ${n} `}篇文章，`;
