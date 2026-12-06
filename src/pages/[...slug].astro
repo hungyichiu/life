@@ -1,13 +1,28 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { formatDate, getArticles, headlineHtml, readingMinutes, sectionOf, seriesOf, url } from '../lib/site';
+import { chineseIdOf, englishIdOf, formatDate, formatDateEn, getArticles, getEnglishArticles, headlineHtml, readingMinutes, readingMinutesEn, sectionOf, seriesOf, url } from '../lib/site';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
-  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry, latest: articles[0], count: articles.length, series: seriesOf(entry, articles) } }));
+  const english = await getEnglishArticles();
+  const enIds = new Set(english.map((e) => e.id));
+  const zhIds = new Set(articles.map((e) => e.id));
+  const common = { latest: articles[0], count: articles.length };
+  return [
+    ...articles.map((entry) => ({
+      params: { slug: entry.id },
+      props: { ...common, entry, series: seriesOf(entry, articles), other: enIds.has(englishIdOf(entry.id)) ? englishIdOf(entry.id) : undefined },
+    })),
+    ...english.map((entry) => ({
+      params: { slug: entry.id },
+      props: { ...common, entry, series: seriesOf(entry, english), other: zhIds.has(chineseIdOf(entry.id)) ? chineseIdOf(entry.id) : undefined },
+    })),
+  ];
 }
-const { entry, latest, count, series } = Astro.props;
+const { entry, latest, count, series, other } = Astro.props;
+const en = entry.data.lang === 'en';
+const alternate = other ? (en ? { zh: url(`${other}/`), en: url(`${entry.id}/`) } : { zh: url(`${entry.id}/`), en: url(`${other}/`) }) : undefined;
 const at = series.findIndex((a) => a.id === entry.id);
 const prev = at > 0 ? series[at - 1] : undefined;
 const next = at >= 0 && at < series.length - 1 ? series[at + 1] : undefined;
@@ -15,35 +30,41 @@ const { Content } = await render(entry);
 const { title, description, created, tags, keywords, image } = entry.data;
 const section = sectionOf(entry);
 ---
-<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }} ogImage={image}>
+<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }} ogImage={image} lang={en ? 'en' : 'zh'} alternate={alternate}>
   <main>
     <article class="article">
-      {section && <div class="kicker">{section.name}</div>}
+      {section && <div class="kicker">{en ? 'Reading' : section.name}{other && <a class="lang-switch" href={url(`${other}/`)} hreflang={en ? 'zh-Hant' : 'en'}>{en ? '中文版' : 'English'}</a>}</div>}
       <h1 class="headline" set:html={headlineHtml(title)} />
       {description && <p class="dek">{description}</p>}
-      <div class="byline">本報特派員 Chris　｜　{formatDate(created)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>
+      {en
+        ? <div class="byline">By Chris　|　{formatDateEn(created)}　|　{readingMinutesEn(entry.body)} min read</div>
+        : <div class="byline">本報特派員 Chris　｜　{formatDate(created)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>}
       <Content />
-      <div class="end">— 完 —</div>
+      <div class="end">{en ? '— END —' : '— 完 —'}</div>
       {series.length > 1 && (
-        <nav class="series" aria-label="本系列">
-          <div class="series-head">本系列共 {series.length} 篇{entry.data.book && <>・《{entry.data.book}》</>}</div>
+        <nav class="series" aria-label={en ? 'In this series' : '本系列'}>
+          <div class="series-head">{en ? `In this series (${series.length} parts)` : <>本系列共 {series.length} 篇{entry.data.book && <>・《{entry.data.book}》</>}</>}</div>
           <ol>
             {series.map((a) => (
               <li>{a.id === entry.id ? <b aria-current="page">{a.data.title}</b> : <a href={url(`${a.id}/`)}>{a.data.title}</a>}</li>
             ))}
           </ol>
           <div class="series-nav">
-            {prev ? <a href={url(`${prev.id}/`)}>← 上一篇</a> : <span />}
-            {next ? <a href={url(`${next.id}/`)}>下一篇 →</a> : <span />}
+            {prev ? <a href={url(`${prev.id}/`)}>{en ? '← Previous' : '← 上一篇'}</a> : <span />}
+            {next ? <a href={url(`${next.id}/`)}>{en ? 'Next →' : '下一篇 →'}</a> : <span />}
           </div>
         </nav>
       )}
       <div class="after">
         <span>
-          {section && <>分類：<a href={url(`${section.key}/`)}>{section.name}</a></>}
-          {tags.length > 0 && <>　標籤：{tags.join('、')}</>}
+          {en
+            ? <>{tags.length > 0 && <>Tags: {tags.join(', ')}</>}</>
+            : <>
+                {section && <>分類：<a href={url(`${section.key}/`)}>{section.name}</a></>}
+                {tags.length > 0 && <>　標籤：{tags.join('、')}</>}
+              </>}
         </span>
-        <a href={url()}>← 回頭版</a>
+        <a href={url()}>{en ? '← Front page (Chinese)' : '← 回頭版'}</a>
       </div>
     </article>
   </main>
