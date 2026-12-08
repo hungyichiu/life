@@ -1,0 +1,17 @@
+{
+  "id": "/life/",
+  "name": "The Chris Daily 克里斯日報",
+  "short_name": "Chris Daily",
+  "description": "工作以外的記錄：讀過的書、想到的事、吃過喝過的店、玩過的東西、正在練的東西。",
+  "lang": "zh-Hant",
+  "start_url": "/life/",
+  "scope": "/life/",
+  "display": "standalone",
+  "background_color": "#f3ecdc",
+  "theme_color": "#f3ecdc",
+  "icons": [
+    { "src": "/life/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/life/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/life/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,51 @@
+---
+// 離線時打開沒存過的頁面會看到這頁；列出這台裝置上存過、可以離線讀的頁面
+import Base from '../layouts/Base.astro';
+import { getArticles, url } from '../lib/site';
+
+const all = await getArticles();
+---
+<Base title="目前離線" description="目前沒有網路，這裡列出這台裝置上存過、可以離線閱讀的頁面。" issue={all.length} issueDate={all[0]?.data.created}>
+  <main>
+    <div class="section-head">
+      <div class="kicker">號外</div>
+      <h1>目前離線</h1>
+      <p>這一頁還沒存到這台裝置上。下面是之前看過、現在不用網路也能讀的頁面；網路恢復後重新整理就能看到最新內容。</p>
+    </div>
+    <ul class="index" id="offline-list"></ul>
+    <div class="blank" id="offline-empty" hidden><b>還沒有存下任何頁面</b>連上網路時看過的文章，之後就能離線讀。</div>
+  </main>
+</Base>
+<script is:inline define:vars={{ base: url(''), self: url('offline/') }}>
+  (async () => {
+    const list = document.getElementById('offline-list');
+    const empty = document.getElementById('offline-empty');
+    if (!('caches' in window)) { empty.hidden = false; return; }
+    const seen = new Set();
+    const items = [];
+    for (const name of await caches.keys()) {
+      if (!name.startsWith('chris-daily-pages-') && !name.startsWith('chris-daily-precache-')) continue;
+      const cache = await caches.open(name);
+      for (const req of await cache.keys()) {
+        const path = new URL(req.url).pathname;
+        if (seen.has(path) || path === self || !path.endsWith('/')) continue;
+        seen.add(path);
+        const html = await (await cache.match(req)).text();
+        const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || path;
+        items.push({ path, title: new DOMParser().parseFromString(title, 'text/html').body.textContent.split('｜')[0] });
+      }
+    }
+    items.sort((a, b) => (a.path === base ? -1 : b.path === base ? 1 : a.title.localeCompare(b.title, 'zh-Hant')));
+    for (const it of items) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = it.path;
+      const h = document.createElement('h2');
+      h.textContent = it.path === base ? '頭版' : it.title;
+      a.append(h);
+      li.append(a);
+      list.append(li);
+    }
+    empty.hidden = items.length > 0;
+  })();
+</script>
