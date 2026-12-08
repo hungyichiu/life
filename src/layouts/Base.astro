@@ -36,6 +36,10 @@ const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
     {alternate && <link rel="alternate" hreflang="zh-Hant" href={new URL(alternate.zh, Astro.site)} />}
     {alternate && <link rel="alternate" hreflang="en" href={new URL(alternate.en, Astro.site)} />}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={url('icons/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#f3ecdc" />
+    <meta name="apple-mobile-web-app-title" content="Chris Daily" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('rss.xml')} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}．${WEEKLY.name}`} href={url(`${WEEKLY.key}/rss.xml`)} />
     <meta name="follow.it-verification-code" content="pZG1XgyudYTLMF0UrWNW" />
@@ -70,5 +74,13 @@ const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
     <RedPen />
     <ReporterCameo />
     <ChatBot />
+    {import.meta.env.PROD && (
+      <script is:inline define:vars={{ sw: url('sw.js'), scope: url('') }}>
+        // 註冊 service worker：可以安裝成 App，看過的頁面可以離線讀
+        if ('serviceWorker' in navigator) {
+          addEventListener('load', () => navigator.serviceWorker.register(sw, { scope }).catch(() => {}));
+        }
+      </script>
+    )}
   </body>
 </html>
