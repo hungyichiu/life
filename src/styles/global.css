@@ -137,6 +137,7 @@ mark-red[data-type="circle"]{display:inline-block;white-space:nowrap;text-indent
 .article li{margin-bottom:.3em}
 .article ul{padding-left:1.2em;margin:.2em 0}
 .article a{text-decoration-color:var(--red);text-underline-offset:3px}
+.article :not(pre)>code{overflow-wrap:anywhere}
 .article a:hover{color:var(--red)}
 .table-scroll{overflow-x:auto;margin:0 0 1.2em}
 .article table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;
