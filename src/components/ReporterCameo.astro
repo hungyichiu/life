@@ -317,22 +317,21 @@ import { url } from '../lib/site';
     if (SLOPED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.1), dx / speed, 'linear');
     return move(stopX, exit, dx / speed, mode.startsWith('car') ? 'ease-in' : 'linear');
   }
-  // 被狗追：左右來回跑三趟（每趟往下一點、越跑越近），最後一趟往前下方跑出畫面
+  // 被狗追：左右來回跑三趟，上→下、下→上、再往前下方跑出畫面（每趟 5–15 度）
   async function zigzag(w: number, actorW: number, enter: number, exit: number, dir: number) {
     const zone = Math.min(w - actorW - 20, 520);
     const left = 10 + Math.random() * Math.max(0, w - actorW - 20 - zone);
     const right = left + zone;
-    const dy = Math.min(innerWidth < 600 ? 30 : 40, Math.round(zone * SLOPE));
+    const dy = Math.min(50, Math.round(zone * SLOPE)); // 最高 50px，泡泡在上面也不會超出演出區
     const xs = dir > 0 ? [enter, right, left, exit] : [enter, left, right, exit];
-    const ys = [-3 * dy, -2 * dy, -dy, -dy + Math.round(Math.abs(exit - xs[2]) * 0.15)];
-    const ss = [0.82, 0.88, 0.94, 1.05];
+    const ys = [-dy, 0, -dy, -dy + Math.round(Math.abs(exit - xs[2]) * 0.15)];
+    const ss = [0.9, 1, 0.9, 1.05];
     let dist = 0;
     for (let i = 0; i < 3; i++) dist += Math.abs(xs[i + 1] - xs[i]);
     const sp = Math.max(0.12, dist / 9000); // 整場約 8–9 秒
     for (let i = 0; i < 3; i++) {
       cameo.classList.toggle('flip', xs[i + 1] < xs[i]); // 狗追記者的圖是往右跑，往左時翻過來
-      // 邊跑邊喊：泡泡在人物上方，跑得夠低才喊，免得泡泡超出演出區（手機第二趟、桌機最後一趟）
-      if (i === (innerWidth < 600 ? 1 : 2)) cameo.classList.add('talk');
+      if (i === 1) cameo.classList.add('talk'); // 第二趟開始邊跑邊喊
       await path(tf(xs[i], ys[i], ss[i]), tf(xs[i + 1], ys[i + 1], ss[i + 1]), Math.abs(xs[i + 1] - xs[i]) / sp, 'linear');
     }
     cameo.classList.remove('talk');
