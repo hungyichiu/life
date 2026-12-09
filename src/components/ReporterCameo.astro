@@ -275,7 +275,7 @@ import { url } from '../lib/site';
 
   // 吃喝版的文章，飯桌出場機會高一點
   function chooseMode() {
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
     return modes[Math.floor(Math.random() * modes.length)];
   }
   let nextMode = chooseMode();
@@ -294,7 +294,7 @@ import { url } from '../lib/site';
     return anim.finished;
   }
   // 有角度的場景沿著畫面裡的方向移動，用滿整塊演出區（高 220px）：
-  // 斜角老爺車（car4 約 10 度斜側面，車頭朝左前方；car2／car3 是舊的陡角度圖，只留預覽）從畫面邊緣偏高處以約 10 度斜斜開下來停住，離開時繼續往前下方開出畫面；
+  // 斜角老爺車（car4 約 10 度斜側面，車頭朝左前方；car2／car3 是舊的、角度陡一點的圖，一起輪替）從畫面邊緣偏高處以約 10 度斜斜開下來停住，離開時繼續往前下方開出畫面；
   // 散步、被狗追的人物是斜側面朝前，從畫面邊緣偏高處斜斜跑下來，離開時再往前下方跑出去
   const ANGLED = ['car2', 'car3', 'car4'];
   const SLOPED = ['walk', 'chase', 'chase2', 'chase3'];
