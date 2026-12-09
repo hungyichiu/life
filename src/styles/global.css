@@ -298,6 +298,8 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap,
 .cameo[data-mode="toilet"] .spr-toilet,.cameo[data-mode="ramen"] .spr-ramen,.cameo[data-mode="bitter"] .spr-bitter,.cameo[data-mode="keys"] .spr-keys,.cameo[data-mode="sofa"] .spr-sofa,.cameo[data-mode="beans"] .spr-beans,.cameo[data-mode="vacay"] .spr-vacay{display:block}
 .cameo[data-mode="deadline"] .spr-editor{margin-right:14px;order:-1}
+/* 主編的圖是往左跑的，翻過來才是跟在記者後面追 */
+.spr-editor img{transform:scaleX(-1)}
 
 /* 原地場景：從底下升上來 */
 .cameo[data-mode="review"] .cameo-actor,.cameo[data-mode="desk"] .cameo-actor,.cameo[data-mode="desk2"] .cameo-actor,

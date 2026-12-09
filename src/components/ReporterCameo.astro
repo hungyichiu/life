@@ -281,11 +281,61 @@ import { url } from '../lib/site';
     });
   }
 
-  function move(from: number, to: number, ms: number) {
+  function move(from: number, to: number, ms: number, easing = 'linear') {
     const anim = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
-      duration: ms, easing: 'linear', fill: 'forwards',
+      duration: ms, easing, fill: 'forwards',
     });
     return anim.finished;
+  }
+  // 有角度的場景沿著畫面裡的方向移動，用滿整塊演出區（高 220px）：
+  // 斜角老爺車（car2／car3，車頭朝前下方）從遠處（上方、小、淡入）以約 18 度斜斜開下來停住，離開時繼續往前下方開出畫面；
+  // 散步、被狗追的人物是斜側面朝前，從畫面邊緣偏高處斜斜跑下來，離開時再往前下方跑出去
+  const ANGLED = ['car2', 'car3'];
+  const SLOPED = ['walk', 'chase', 'chase2', 'chase3'];
+  const tf = (x: number, y = 0, s = 1) => `translate(${Math.round(x)}px, ${y}px) scale(${s})`;
+  function path(from: string, to: string, ms: number, easing: string, fade = false) {
+    const frames: Keyframe[] = fade
+      ? [{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: to, opacity: 1 }]
+      : [{ transform: from }, { transform: to }];
+    return actor.animate(frames, { duration: ms, easing, fill: 'forwards' }).finished;
+  }
+  // 斜向移動約 10 度（tan 10° ≈ 0.18）；往上最多 110px，留在 220px 的演出區裡（寬螢幕會再平一點，約 5 度）
+  const SLOPE = 0.18;
+  function enterPath(mode: string, enter: number, stopX: number, dir: number, speed: number) {
+    const dx = Math.abs(stopX - enter);
+    if (ANGLED.includes(mode) || SLOPED.includes(mode)) {
+      // 從畫面邊緣偏高（遠處、小一點）斜斜下來到停點
+      const car = ANGLED.includes(mode);
+      return path(tf(enter, -Math.round(Math.min(110, dx * SLOPE)), car ? 0.75 : 0.85), tf(stopX), dx / speed, car ? 'ease-out' : 'linear');
+    }
+    return move(enter, stopX, dx / speed, mode.startsWith('car') ? 'ease-out' : 'linear');
+  }
+  function exitPath(mode: string, stopX: number, exit: number, dir: number, speed: number) {
+    const dx = Math.abs(exit - stopX);
+    // 離開時繼續往前下方：從畫面側邊或底部出去
+    if (ANGLED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.15), dx / speed, 'ease-in');
+    if (SLOPED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.1), dx / speed, 'linear');
+    return move(stopX, exit, dx / speed, mode.startsWith('car') ? 'ease-in' : 'linear');
+  }
+  // 被狗追：左右來回跑三趟（每趟往下一點、越跑越近），最後一趟往前下方跑出畫面
+  async function zigzag(w: number, actorW: number, enter: number, exit: number, dir: number) {
+    const zone = Math.min(w - actorW - 20, 520);
+    const left = 10 + Math.random() * Math.max(0, w - actorW - 20 - zone);
+    const right = left + zone;
+    const dy = Math.min(innerWidth < 600 ? 30 : 40, Math.round(zone * SLOPE));
+    const xs = dir > 0 ? [enter, right, left, exit] : [enter, left, right, exit];
+    const ys = [-3 * dy, -2 * dy, -dy, -dy + Math.round(Math.abs(exit - xs[2]) * 0.15)];
+    const ss = [0.82, 0.88, 0.94, 1.05];
+    let dist = 0;
+    for (let i = 0; i < 3; i++) dist += Math.abs(xs[i + 1] - xs[i]);
+    const sp = Math.max(0.12, dist / 9000); // 整場約 8–9 秒
+    for (let i = 0; i < 3; i++) {
+      cameo.classList.toggle('flip', xs[i + 1] < xs[i]); // 狗追記者的圖是往右跑，往左時翻過來
+      // 邊跑邊喊：泡泡在人物上方，跑得夠低才喊，免得泡泡超出演出區（手機第二趟、桌機最後一趟）
+      if (i === (innerWidth < 600 ? 1 : 2)) cameo.classList.add('talk');
+      await path(tf(xs[i], ys[i], ss[i]), tf(xs[i + 1], ys[i + 1], ss[i + 1]), Math.abs(xs[i + 1] - xs[i]) / sp, 'linear');
+    }
+    cameo.classList.remove('talk');
   }
 
   async function perform() {
@@ -323,11 +373,12 @@ import { url } from '../lib/site';
     const facesLeft = mode === 'car2' || mode === 'car3';
     cameo.classList.toggle('flip', rtl !== facesLeft);
     const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
+    const dir = rtl ? -1 : 1; // 行進方向：-1 往左、1 往右
     const base = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
     // 寬螢幕上老爺車、散步走太久：進出總共最多 5 秒
     const speed = Math.max(base, Math.abs(exit - enter) / 5000);
     // 七成說場景台詞，三成說通用台詞；攝影看稿是攝影在說話，只用自己的台詞
-    const lines = MODE_LINES[mode] && (mode === 'review' || LIFE.includes(mode) || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
+    const lines = MODE_LINES[mode] && (mode === 'review' || mode.startsWith('chase') || LIFE.includes(mode) || Math.random() < 0.7) ? MODE_LINES[mode] : LINES;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
 
     // 出場方式也隨機：原地場景一半升上來、一半淡入；經過型場景偶爾直接在停點淡入，打完招呼再跑走
@@ -346,14 +397,9 @@ import { url } from '../lib/site';
       cameo.classList.remove('greet', 'rise', 'fade-in');
       await wait(600);
     } else if (mode.startsWith('chase') && !reduce) {
-      // 被狗追：不會停下來打招呼
-      // 跑進來、在畫面中間原地跑一陣子（邊跑邊喊），再跑走
+      // 被狗追：不會停下來打招呼，左右來回邊跑邊喊
       cameo.classList.add('moving');
-      await move(enter, stopX, Math.abs(stopX - enter) / speed);
-      cameo.classList.add('talk');
-      await wait(5500);
-      cameo.classList.remove('talk');
-      await move(stopX, exit, Math.abs(exit - stopX) / speed);
+      await zigzag(w, actorW, enter, exit, dir);
       cameo.classList.remove('moving');
     } else if (fadeIn) {
       actor.style.transform = `translateX(${stopX}px)`;
@@ -366,7 +412,7 @@ import { url } from '../lib/site';
       } else {
         cameo.classList.remove('fading');
         cameo.classList.add('moving');
-        await move(stopX, exit, Math.abs(exit - stopX) / speed);
+        await exitPath(mode, stopX, exit, dir, speed);
         cameo.classList.remove('moving', 'fade-in');
       }
     } else if (reduce) {
@@ -377,14 +423,15 @@ import { url } from '../lib/site';
       await wait(400);
     } else {
       cameo.classList.add('moving');
-      await move(enter, stopX, Math.abs(stopX - enter) / speed);
+      // 老爺車進場減速停下、離場慢慢加速；其他人用跑的，等速就好
+      await enterPath(mode, enter, stopX, dir, speed);
       cameo.classList.remove('moving');
       cameo.classList.add('greet');
       await wait(hold);
       cameo.classList.remove('greet');
       if (dismissed) await wait(150);
       cameo.classList.add('moving');
-      await move(stopX, exit, Math.abs(exit - stopX) / (dismissed ? speed * 3 : speed));
+      await exitPath(mode, stopX, exit, dir, dismissed ? speed * 3 : speed);
       cameo.classList.remove('moving');
     }
     cameo.hidden = true;
