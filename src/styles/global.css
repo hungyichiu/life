@@ -288,12 +288,12 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo.greet .spr .f3{visibility:visible}
 @keyframes cameo-frame-a{0%{visibility:visible}50%{visibility:hidden}}
 @keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
-.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:cameo-rumble .5s steps(2) infinite}
+.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3,.cameo.moving .spr-car4{animation:cameo-rumble .5s steps(2) infinite}
 @keyframes cameo-rumble{50%{transform:translateY(-1px)}}
 
 /* 哪個場景顯示哪些角色 */
 .cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="chase2"] .spr-bull,.cameo[data-mode="chase3"] .spr-bull2,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
-.cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,
+.cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,.cameo[data-mode="car4"] .spr-car4,
 .cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
 .cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap,
 .cameo[data-mode="toilet"] .spr-toilet,.cameo[data-mode="ramen"] .spr-ramen,.cameo[data-mode="bitter"] .spr-bitter,.cameo[data-mode="keys"] .spr-keys,.cameo[data-mode="sofa"] .spr-sofa,.cameo[data-mode="beans"] .spr-beans,.cameo[data-mode="vacay"] .spr-vacay{display:block}
@@ -342,7 +342,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @media (prefers-reduced-motion:reduce){
   .cameo-actor{opacity:0;transition:opacity .4s}
   .cameo.fade-in .cameo-actor{opacity:1}
-  .cameo.thinking .spr img,.cameo .tail,.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3{animation:none}
+  .cameo.thinking .spr img,.cameo .tail,.cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3,.cameo.moving .spr-car4{animation:none}
   .cameo.greet .spr-photog::after{animation:none}
 }
 @media print{.cameo{display:none}}

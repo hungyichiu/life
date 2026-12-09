@@ -70,6 +70,12 @@ import { url } from '../lib/site';
         <img class="f2" src={url('cameo/car3-2.webp')} width="95" height="100" alt="" loading="lazy" />
         <img class="f3" src={url('cameo/car3-3.webp')} width="95" height="100" alt="" loading="lazy" />
       </div>
+      <!-- 老爺車（約 10 度斜側面，車頭朝左前方）：開車、邊開邊說話、掀帽子 -->
+      <div class="spr spr-car4" data-in="car4" style="--h:92px;--busy:2.4s">
+        <img class="f1" src={url('cameo/car4-1.webp')} width="117" height="92" alt="" loading="lazy" />
+        <img class="f2" src={url('cameo/car4-2.webp')} width="117" height="92" alt="" loading="lazy" />
+        <img class="f3" src={url('cameo/car4-3.webp')} width="117" height="92" alt="" loading="lazy" />
+      </div>
       <!-- 辦公桌（側面）抓頭、托腮、揮手 -->
       <div class="spr spr-desk" data-in="desk" style="--h:104px;--busy:1.4s">
         <img class="f1" src={url('cameo/desk-1.webp')} width="83" height="104" alt="" loading="lazy" />
@@ -210,7 +216,7 @@ import { url } from '../lib/site';
   let chatOpen = false;
   let running = false;
   let dismissed = Number(localStorage.getItem(OFF) ?? 0) > Date.now();
-  // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／desk／desk2／eat／broke／photo／nap／toilet／ramen／bitter／keys／sofa／beans／vacay 可以立刻叫記者出場（預覽用）
+  // 網址加 ?cameo=run／chase／chase2／chase3／walk／deadline／review／car／car2／car3／car4／desk／desk2／eat／broke／photo／nap／toilet／ramen／bitter／keys／sofa／beans／vacay 可以立刻叫記者出場（預覽用）
   const params = new URLSearchParams(location.search);
   const forced = params.get('cameo');
   // ?where=inline／bottom 指定在段落之間或畫面底部（預覽用）
@@ -269,7 +275,7 @@ import { url } from '../lib/site';
 
   // 吃喝版的文章，飯桌出場機會高一點
   function chooseMode() {
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
     return modes[Math.floor(Math.random() * modes.length)];
   }
   let nextMode = chooseMode();
@@ -288,9 +294,9 @@ import { url } from '../lib/site';
     return anim.finished;
   }
   // 有角度的場景沿著畫面裡的方向移動，用滿整塊演出區（高 220px）：
-  // 斜角老爺車（car2／car3，車頭朝前下方）從遠處（上方、小、淡入）以約 18 度斜斜開下來停住，離開時繼續往前下方開出畫面；
+  // 斜角老爺車（car4 約 10 度斜側面，車頭朝左前方；car2／car3 是舊的陡角度圖，只留預覽）從畫面邊緣偏高處以約 10 度斜斜開下來停住，離開時繼續往前下方開出畫面；
   // 散步、被狗追的人物是斜側面朝前，從畫面邊緣偏高處斜斜跑下來，離開時再往前下方跑出去
-  const ANGLED = ['car2', 'car3'];
+  const ANGLED = ['car2', 'car3', 'car4'];
   const SLOPED = ['walk', 'chase', 'chase2', 'chase3'];
   const tf = (x: number, y = 0, s = 1) => `translate(${Math.round(x)}px, ${y}px) scale(${s})`;
   function path(from: string, to: string, ms: number, easing: string, fade = false) {
@@ -317,22 +323,21 @@ import { url } from '../lib/site';
     if (SLOPED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.1), dx / speed, 'linear');
     return move(stopX, exit, dx / speed, mode.startsWith('car') ? 'ease-in' : 'linear');
   }
-  // 被狗追：左右來回跑三趟（每趟往下一點、越跑越近），最後一趟往前下方跑出畫面
+  // 被狗追：左右來回跑三趟，上→下、下→上、再往前下方跑出畫面（每趟 5–15 度）
   async function zigzag(w: number, actorW: number, enter: number, exit: number, dir: number) {
     const zone = Math.min(w - actorW - 20, 520);
     const left = 10 + Math.random() * Math.max(0, w - actorW - 20 - zone);
     const right = left + zone;
-    const dy = Math.min(innerWidth < 600 ? 30 : 40, Math.round(zone * SLOPE));
+    const dy = Math.min(50, Math.round(zone * SLOPE)); // 最高 50px，泡泡在上面也不會超出演出區
     const xs = dir > 0 ? [enter, right, left, exit] : [enter, left, right, exit];
-    const ys = [-3 * dy, -2 * dy, -dy, -dy + Math.round(Math.abs(exit - xs[2]) * 0.15)];
-    const ss = [0.82, 0.88, 0.94, 1.05];
+    const ys = [-dy, 0, -dy, -dy + Math.round(Math.abs(exit - xs[2]) * 0.15)];
+    const ss = [0.9, 1, 0.9, 1.05];
     let dist = 0;
     for (let i = 0; i < 3; i++) dist += Math.abs(xs[i + 1] - xs[i]);
     const sp = Math.max(0.12, dist / 9000); // 整場約 8–9 秒
     for (let i = 0; i < 3; i++) {
       cameo.classList.toggle('flip', xs[i + 1] < xs[i]); // 狗追記者的圖是往右跑，往左時翻過來
-      // 邊跑邊喊：泡泡在人物上方，跑得夠低才喊，免得泡泡超出演出區（手機第二趟、桌機最後一趟）
-      if (i === (innerWidth < 600 ? 1 : 2)) cameo.classList.add('talk');
+      if (i === 1) cameo.classList.add('talk'); // 第二趟開始邊跑邊喊
       await path(tf(xs[i], ys[i], ss[i]), tf(xs[i + 1], ys[i + 1], ss[i + 1]), Math.abs(xs[i + 1] - xs[i]) / sp, 'linear');
     }
     cameo.classList.remove('talk');
@@ -370,7 +375,7 @@ import { url } from '../lib/site';
     const rtl = !STATIC.includes(mode) && Math.random() < 0.5;
     cameo.classList.toggle('rtl', rtl);
     // 車頭朝左的老爺車：往右開才翻轉
-    const facesLeft = mode === 'car2' || mode === 'car3';
+    const facesLeft = mode === 'car2' || mode === 'car3' || mode === 'car4';
     cameo.classList.toggle('flip', rtl !== facesLeft);
     const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
     const dir = rtl ? -1 : 1; // 行進方向：-1 往左、1 往右
