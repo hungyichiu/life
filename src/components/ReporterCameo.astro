@@ -275,7 +275,7 @@ import { url } from '../lib/site';
 
   // 吃喝版的文章，飯桌出場機會高一點
   function chooseMode() {
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
+    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans'])] : [])];
     return modes[Math.floor(Math.random() * modes.length)];
   }
   let nextMode = chooseMode();
@@ -294,7 +294,7 @@ import { url } from '../lib/site';
     return anim.finished;
   }
   // 有角度的場景沿著畫面裡的方向移動，用滿整塊演出區（高 220px）：
-  // 斜角老爺車（car4 約 10 度斜側面，車頭朝左前方；car2／car3 是舊的陡角度圖，只留預覽）從畫面邊緣偏高處以約 10 度斜斜開下來停住，離開時繼續往前下方開出畫面；
+  // 斜角老爺車（car4 約 10 度斜側面，車頭朝左前方；car2／car3 是舊的、角度陡一點的圖，一起輪替）從畫面邊緣偏高處以約 10 度斜斜開下來停住，離開時繼續往前下方開出畫面；
   // 散步、被狗追的人物是斜側面朝前，從畫面邊緣偏高處斜斜跑下來，離開時再往前下方跑出去
   const ANGLED = ['car2', 'car3', 'car4'];
   const SLOPED = ['walk', 'chase', 'chase2', 'chase3'];
@@ -307,21 +307,35 @@ import { url } from '../lib/site';
   }
   // 斜向移動約 10 度（tan 10° ≈ 0.18）；往上最多 110px，留在 220px 的演出區裡（寬螢幕會再平一點，約 5 度）
   const SLOPE = 0.18;
+  // 每台車沿著自己圖上的角度開：新車 car4 約 10 度；舊的 car2／car3 畫得比較斜，沿約 24 度開
+  // 老爺車路線隨機：停的高度（stopY，往上幾 px）和停完要不要轉向往另一邊開走
+  let stopY = 0;
+  const slopeOf = (mode: string) => (mode === 'car2' || mode === 'car3' ? 0.45 : SLOPE);
   function enterPath(mode: string, enter: number, stopX: number, dir: number, speed: number) {
     const dx = Math.abs(stopX - enter);
     if (ANGLED.includes(mode) || SLOPED.includes(mode)) {
-      // 從畫面邊緣偏高（遠處、小一點）斜斜下來到停點
+      // 從畫面邊緣偏高（遠處、小一點）斜斜下來到停點；坡度陡、邊緣太遠時，改從演出區頂端淡入
       const car = ANGLED.includes(mode);
-      return path(tf(enter, -Math.round(Math.min(110, dx * SLOPE)), car ? 0.75 : 0.85), tf(stopX), dx / speed, car ? 'ease-out' : 'linear');
+      const k = slopeOf(mode);
+      const far = dx * k > 110;
+      const sdx = far ? Math.round(110 / k) : dx;
+      return path(tf(stopX - dir * sdx, stopY - Math.round(Math.min(110 + stopY, sdx * k)), car ? 0.75 : 0.85), tf(stopX, stopY), Math.max(sdx / speed, far ? 2600 : 0), car ? 'ease-out' : 'linear', far);
     }
+    if (stopY) return path(tf(enter, stopY), tf(stopX, stopY), dx / speed, 'ease-out');
     return move(enter, stopX, dx / speed, mode.startsWith('car') ? 'ease-out' : 'linear');
   }
   function exitPath(mode: string, stopX: number, exit: number, dir: number, speed: number) {
     const dx = Math.abs(exit - stopX);
     // 離開時繼續往前下方：從畫面側邊或底部出去
-    if (ANGLED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.15), dx / speed, 'ease-in');
+    if (ANGLED.includes(mode)) return path(tf(stopX, stopY), tf(exit, stopY + Math.round(dx * slopeOf(mode)), 1.15), dx / speed, 'ease-in');
+    if (stopY) return path(tf(stopX, stopY), tf(exit, stopY), dx / speed, 'ease-in');
     if (SLOPED.includes(mode)) return path(tf(stopX), tf(exit, Math.round(dx * SLOPE), 1.1), dx / speed, 'linear');
     return move(stopX, exit, dx / speed, mode.startsWith('car') ? 'ease-in' : 'linear');
+  }
+  // 轉向：車頭翻到另一邊，往來的方向開回去
+  function turnAround(dir: number, enter: number, exit: number) {
+    cameo.classList.toggle('flip');
+    return { dir: -dir, exit: enter };
   }
   // 被狗追：左右來回跑三趟，上→下、下→上、再往前下方跑出畫面（每趟 5–15 度）
   async function zigzag(w: number, actorW: number, enter: number, exit: number, dir: number) {
@@ -377,8 +391,12 @@ import { url } from '../lib/site';
     // 車頭朝左的老爺車：往右開才翻轉
     const facesLeft = mode === 'car2' || mode === 'car3' || mode === 'car4';
     cameo.classList.toggle('flip', rtl !== facesLeft);
-    const [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
-    const dir = rtl ? -1 : 1; // 行進方向：-1 往左、1 往右
+    let [enter, exit] = rtl ? [w + 20, -actorW - 10] : [-actorW - 10, w + 20];
+    let dir = rtl ? -1 : 1; // 行進方向：-1 往左、1 往右
+    // 老爺車路線：一半停在演出區中段（比較遠的車道），四成停完轉向、往另一邊開走（側面車就是掉頭開回去）
+    const isCar = mode.startsWith('car');
+    stopY = isCar && !slot && Math.random() < 0.5 ? -40 : 0;
+    const turn = isCar && Math.random() < 0.4;
     const base = mode.startsWith('car') ? 0.09 : mode.startsWith('chase') ? 0.17 : mode === 'walk' ? 0.14 : mode === 'deadline' ? 0.7 : 0.55; // px/ms
     // 寬螢幕上老爺車、散步走太久：進出總共最多 5 秒
     const speed = Math.max(base, Math.abs(exit - enter) / 5000);
@@ -407,7 +425,7 @@ import { url } from '../lib/site';
       await zigzag(w, actorW, enter, exit, dir);
       cameo.classList.remove('moving');
     } else if (fadeIn) {
-      actor.style.transform = `translateX(${stopX}px)`;
+      actor.style.transform = tf(stopX, stopY);
       cameo.classList.add('fade-in', 'greet');
       await wait(hold);
       cameo.classList.remove('greet');
@@ -417,6 +435,7 @@ import { url } from '../lib/site';
       } else {
         cameo.classList.remove('fading');
         cameo.classList.add('moving');
+        if (turn) ({ dir, exit } = turnAround(dir, enter, exit));
         await exitPath(mode, stopX, exit, dir, speed);
         cameo.classList.remove('moving', 'fade-in');
       }
@@ -436,6 +455,7 @@ import { url } from '../lib/site';
       cameo.classList.remove('greet');
       if (dismissed) await wait(150);
       cameo.classList.add('moving');
+      if (turn) ({ dir, exit } = turnAround(dir, enter, exit));
       await exitPath(mode, stopX, exit, dir, dismissed ? speed * 3 : speed);
       cameo.classList.remove('moving');
     }
