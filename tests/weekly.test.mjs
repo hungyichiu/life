@@ -51,3 +51,16 @@ test('清單排版（ol／li＋「標題：」）也轉得出來', () => {
 test('轉不出內容時 stories 是 0', () => {
   assert.equal(convert({ id: 'x', subject: '【每週晨報】週五：書籍與音樂焦點週報', date: '2026-12-11T00:00:00Z', html: '<p>今天沒有內容</p>' }).stories, 0);
 });
+
+test('粗體標籤的冒號放在粗體外，緊貼內文也能變粗體', () => {
+  const { markdown } = convert(feed.items[2]);
+  assert.match(markdown, /\*\*一句話摘要\*\*：連鎖早餐/);
+  assert.match(markdown, /^來源：\[NRN\]/m);
+  assert.doesNotMatch(markdown, /：\*\*/);
+});
+
+test('信裡直接寫的 **粗體** 還原成粗體', () => {
+  const { markdown } = convert({ id: 'y', subject: '【每週晨報】週一：SAP 與咖啡焦點週報', date: '2026-12-07T00:00:00Z',
+    html: '<p>精選 **2026/12/04 至 12/07** 期間</p><h2>一、SAP</h2><h4>1. 新聞</h4><p><b>一句話摘要：</b>內容</p>' });
+  assert.match(markdown, /精選 \*\*2026\/12\/04 至 12\/07\*\* 期間/);
+});

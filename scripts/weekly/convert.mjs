@@ -41,8 +41,9 @@ function inline(node) {
   const kids = () => node.childNodes.map(inline).join('');
   if (tag === 'br') return '\n\n';
   if (tag === 'strong' || tag === 'b') {
-    const t = kids().trim();
-    return t ? `**${t}**` : '';
+    // 標點留在粗體外面：「**摘要：**文字」緊貼時 Markdown 不認得收尾的 **
+    const m = kids().trim().match(/^([\p{P}\s]*)(.*?)([\p{P}\s]*)$/su);
+    return m && m[2] ? `${m[1]}**${m[2]}**${m[3]}` : (m ? m[1] + m[3] : '');
   }
   if (tag === 'a') {
     const text = kids().trim();
@@ -51,8 +52,10 @@ function inline(node) {
   }
   return kids();
 }
+// Gemini 有時直接在信裡寫 Markdown 的 **粗體**，還原成真的粗體
+const unescapeBold = (s) => s.replace(/\\\*\\\*([^*\n]+?)\\\*\\\*/g, '**$1**');
 const para = (node) =>
-  inline(node)
+  unescapeBold(inline(node))
     .split(/\n\n/)
     .map((p) => p.replace(/[ \t]+/g, ' ').trim())
     .filter(Boolean);
@@ -95,7 +98,7 @@ function flatten(node, out = []) {
 
 const SUMMARY = /核心摘要|全盤|總結|本週重點|本期重點|綜合觀察/;
 const RANGE = /(\d{4}\/\d{1,2}\/\d{1,2})\s*[–—~－-]\s*((?:\d{4}\/)?\d{1,2}(?:\/\d{1,2})?)/;
-const strip = (md) => md.replace(/^\*\*[^*]*\*\*\s*/, '');
+const strip = (md) => md.replace(/^\*\*[^*]*\*\*[：:]?\s*/, '');
 
 /**
  * @param {{id:string, subject:string, date:string, html:string}} mail
