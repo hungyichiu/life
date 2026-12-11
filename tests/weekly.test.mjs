@@ -34,3 +34,20 @@ test('信件轉成文章', () => {
 test('日期用台灣時間', () => {
   assert.equal(convert(feed.items[1]).date, '2026-11-26');
 });
+
+test('清單排版（ol／li＋「標題：」）也轉得出來', () => {
+  const { path, markdown, stories } = convert(feed.items[2]);
+  assert.equal(path, 'food-ai/2026-12-10.md');
+  assert.equal(stories, 3);
+  assert.match(markdown, /^title: "美食與 AI 週報：2026\/12\/4–12\/10"$/m);
+  assert.match(markdown, /^description: "過去一週，餐飲與 AI/m);
+  assert.match(markdown, /## 美食餐飲/);
+  assert.match(markdown, /### Denny's 遭集體反壟斷訴訟/);
+  assert.match(markdown, /來源：\[NRN\]\(<https:\/\/www\.nrn\.com\/fast-casual\/burger-lounge>\)/);
+  assert.match(markdown, /Apple Podcasts 單集連結\]\(<https:\/\/podcasts\.apple\.com\/in\/podcast\/x\/id1\?i=1000806266358>\)/);
+  assert.doesNotMatch(markdown, /## 本週全盤核心摘要/);
+});
+
+test('轉不出內容時 stories 是 0', () => {
+  assert.equal(convert({ id: 'x', subject: '【每週晨報】週五：書籍與音樂焦點週報', date: '2026-12-11T00:00:00Z', html: '<p>今天沒有內容</p>' }).stories, 0);
+});
