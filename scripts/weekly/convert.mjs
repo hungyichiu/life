@@ -62,48 +62,79 @@ function taipeiDate(iso) {
   return d.toISOString().slice(0, 10);
 }
 
+const BLOCK = new Set(['div', 'section', 'article', 'main', 'body', 'html', 'center', 'table', 'tbody', 'thead', 'tr', 'td', 'th', 'ol', 'ul', 'blockquote', 'header', 'footer']);
+const HEADING = /^h[1-6]$/;
+
+/** 把信件 HTML 攤平成依序的區塊：標題、段落、清單項目開頭；Gemini 每週的排版不一定一樣，所以不綁特定結構 */
+function flatten(node, out = []) {
+  let pending = [];
+  const flush = () => {
+    if (!pending.length) return;
+    const fake = parse('<p></p>').firstChild;
+    pending.forEach((n) => fake.appendChild(n.clone ? n.clone() : n));
+    for (const t of para(fake)) out.push({ type: 'p', md: t });
+    pending = [];
+  };
+  for (const child of node.childNodes) {
+    const tag = child.rawTagName?.toLowerCase();
+    if (child.nodeType === 3 || (tag && !BLOCK.has(tag) && !HEADING.test(tag) && tag !== 'p' && tag !== 'li' && tag !== 'hr')) {
+      if (child.nodeType === 3 && !child.text.trim() && !pending.length) continue;
+      pending.push(child);
+      continue;
+    }
+    flush();
+    if (!tag) continue;
+    if (HEADING.test(tag)) out.push({ type: 'h', level: Number(tag[1]), text: clean(child.text), md: inline(child).trim() });
+    else if (tag === 'p') for (const t of para(child)) out.push({ type: 'p', md: t });
+    else if (tag === 'li') { out.push({ type: 'li' }); flatten(child, out); }
+    else if (tag !== 'hr') flatten(child, out);
+  }
+  flush();
+  return out;
+}
+
+const SUMMARY = /核心摘要|全盤|總結|本週重點|本期重點|綜合觀察/;
+const RANGE = /(\d{4}\/\d{1,2}\/\d{1,2})\s*[–—~－-]\s*((?:\d{4}\/)?\d{1,2}(?:\/\d{1,2})?)/;
+const strip = (md) => md.replace(/^\*\*[^*]*\*\*\s*/, '');
+
 /**
  * @param {{id:string, subject:string, date:string, html:string}} mail
- * @returns {{path:string, markdown:string, topic:object, date:string}}
+ * @returns {{path:string, markdown:string, topic:object, date:string, stories:number}}
  */
 export function convert(mail) {
-  const root = parse(mail.html);
   const topic = topicOf(mail.subject);
   const date = taipeiDate(mail.date);
+  const blocks = flatten(parse(mail.html));
 
-  const h2 = root.querySelector('h2');
-  const wrapper = h2?.parentNode;
-  const intro = h2?.nextElementSibling;
-  const introText = intro?.rawTagName === 'p' ? clean(intro.text) : '';
-  const range = introText.match(/[（(]([\d/]+\s*[–—~-]\s*[\d/]+)[)）]/)?.[1]?.replace(/\s/g, '') ?? '';
-
-  const body = [];
+  const intro = [];
   const summary = [];
+  const body = [];
+  let mode = 'intro'; // intro → body；遇到摘要標題切到 summary
   let stories = 0;
-  for (const el of root.querySelectorAll('h3, h4')) {
-    const box = el.parentNode;
-    const isH3 = el.rawTagName.toLowerCase() === 'h3';
-    // 分區標題（一、二、）和大標同一層；包在框裡的 h3 是「本週全盤核心摘要」
-    if (isH3 && box !== wrapper) {
-      for (const p of box.querySelectorAll('p')) summary.push(...para(p));
+  for (const b of blocks) {
+    if (b.type === 'li') continue;
+    if (b.type === 'h') {
+      if (/每週晨報|焦點週報$/.test(b.text) && mode === 'intro') continue;
+      if (SUMMARY.test(b.text) && b.level <= 3) { mode = 'summary'; continue; }
+      mode = 'body';
+      if (b.level <= 3) body.push(`## ${esc(b.text.replace(/^[一二三四五六七八九十]+、\s*/, ''))}`);
+      else { stories++; body.push(`### ${esc(b.text.replace(/^\d+[.、]\s*/, ''))}`); }
       continue;
     }
-    if (isH3) {
-      body.push(`## ${esc(clean(el.text).replace(/^[一二三四五六七八九十]+、\s*/, ''))}`);
-      continue;
-    }
-    stories++;
-    body.push(`### ${esc(clean(el.text).replace(/^\d+\.\s*/, ''))}`);
-    for (const p of box.querySelectorAll('p')) {
-      const label = clean(p.querySelector('strong')?.text ?? '');
-      if (/來源/.test(label)) {
-        const links = p.querySelectorAll('a').map((a) => inline(a)).filter(Boolean);
-        if (links.length) body.push(`來源：${links.join('、')}`);
-      } else {
-        body.push(...para(p));
-      }
-    }
+    const text = b.md;
+    if (mode === 'intro') { intro.push(text); continue; }
+    if (mode === 'summary') { summary.push(text); continue; }
+    const label = clean(text.match(/^\*\*([^*]*)\*\*/)?.[1] ?? '');
+    if (/^標題/.test(label)) { stories++; body.push(`### ${strip(text).replace(/^\d+[.、]\s*/, '')}`); }
+    else if (/^來源/.test(label)) body.push(`來源：${strip(text)}`);
+    else body.push(text);
   }
+  // 沒有「標題：」也沒有 h4 的排版，就用「一句話摘要」的數量當則數
+  if (!stories) stories = body.filter((t) => /^\*\*一句話摘要/.test(t)).length;
+
+  const introText = intro.map((t) => t.replace(/\*\*|\\/g, '')).join(' ');
+  const m = (introText + ' ' + mail.subject).match(RANGE);
+  const range = m ? `${m[1]}–${m[2]}` : '';
 
   const title = `${topic.name}${/[A-Za-z]$/.test(topic.name) ? ' ' : ''}週報：${range || date.replaceAll('-', '/')}`;
   const plain = (s) => s.replace(/\*\*|\\|\[|\]\(<[^>]*>\)/g, '');
@@ -130,7 +161,7 @@ export function convert(mail) {
     ...(summary.length ? ['## 本週重點', '', summary.join('\n\n'), ''] : []),
     body.join('\n\n'),
     '',
-    ...(introText ? ['---', '', esc(introText), ''] : []),
+    ...(intro.length ? ['---', '', intro.join('\n\n'), ''] : []),
   ];
-  return { path: `${topic.key}/${date}.md`, markdown: parts.join('\n'), topic, date };
+  return { path: `${topic.key}/${date}.md`, markdown: parts.join('\n'), topic, date, stories };
 }
