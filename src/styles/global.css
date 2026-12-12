@@ -154,6 +154,17 @@ mark-red[data-type="circle"]{display:inline-block;white-space:nowrap;text-indent
 .end{text-align:center;color:var(--red);letter-spacing:.4em;margin:2.2em 0 1.4em;padding-left:.4em;font-weight:700}
 .lang-switch{float:right;font-size:13px;letter-spacing:.05em;border:1px solid var(--rule);padding:1px 8px;color:var(--ink);text-decoration:none}
 .lang-switch:hover{color:var(--red);border-color:var(--red)}
+/* 文末轉寄本文 */
+.share{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;
+  margin:0 0 1.2em;padding:12px 0 4px;border-top:1px solid var(--rule)}
+.share-label{font-size:13px;letter-spacing:.3em;color:var(--red);font-weight:700;margin-right:4px}
+.share-btn{background:none;border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:14px;
+  padding:4px 12px;cursor:pointer;border-radius:2px;text-decoration:none;line-height:1.4}
+.article a.share-btn{text-decoration:none}
+.share-btn:hover,.share-btn:focus-visible{color:var(--red);border-color:var(--red)}
+.share-btn[hidden]{display:none}
+.share-note{flex-basis:100%;text-align:center;font-size:13px;color:var(--red);min-height:1.2em;margin-top:-4px}
+.share-note:empty{min-height:0;margin:0}
 .series{border:1px solid var(--rule);padding:12px 16px;margin:0 0 1.6em;font-size:15px}
 .series-head{font-weight:700;color:var(--red);margin-bottom:6px}
 .series ol{margin:0;padding-left:1.4em}

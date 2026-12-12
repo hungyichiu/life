@@ -1,0 +1,65 @@
+---
+// 文章結尾的「轉寄本文」：手機有原生分享就用原生分享，另外一律有 LINE、Facebook、複製連結
+interface Props { title: string; en?: boolean }
+const { title, en = false } = Astro.props;
+const link = new URL(Astro.url.pathname, Astro.site).href;
+const u = encodeURIComponent(link);
+const t = {
+  label: en ? 'Share this story' : '轉寄本文',
+  share: en ? 'Share…' : '分享…',
+  copy: en ? 'Copy link' : '複製連結',
+  copied: en ? 'Link copied' : '已複製連結',
+  failed: en ? 'Copy failed — select the address bar' : '複製失敗，請直接複製網址列',
+};
+---
+<div class="share" data-url={link} data-title={title}>
+  <span class="share-label">{t.label}</span>
+  <button type="button" class="share-btn share-native" hidden>{t.share}</button>
+  <a class="share-btn" data-via="line" href={`https://social-plugins.line.me/lineit/share?url=${u}`} target="_blank" rel="noopener">LINE</a>
+  <a class="share-btn" data-via="facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${u}`} target="_blank" rel="noopener">Facebook</a>
+  <button type="button" class="share-btn share-copy" data-copied={t.copied} data-failed={t.failed}>{t.copy}</button>
+  <span class="share-note" role="status" aria-live="polite"></span>
+</div>
+<script>
+  // GoatCounter 記一筆「從哪裡分享」，沒載入就略過
+  const track = (via: string) => {
+    const gc = (window as any).goatcounter;
+    if (gc?.count) gc.count({ path: `share-${via}`, title: location.pathname, event: true });
+  };
+  document.querySelectorAll<HTMLElement>('.share').forEach((box) => {
+    const url = box.dataset.url!;
+    const title = box.dataset.title!;
+    const note = box.querySelector<HTMLElement>('.share-note')!;
+    let timer: number | undefined;
+    const say = (msg: string) => {
+      note.textContent = msg;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (note.textContent = ''), 2500);
+    };
+
+    const native = box.querySelector<HTMLButtonElement>('.share-native')!;
+    if (navigator.share) {
+      native.hidden = false;
+      native.addEventListener('click', async () => {
+        try {
+          await navigator.share({ title, url });
+          track('native');
+        } catch { /* 使用者關掉分享面板 */ }
+      });
+    }
+
+    box.querySelectorAll<HTMLAnchorElement>('a[data-via]').forEach((a) =>
+      a.addEventListener('click', () => track(a.dataset.via!)));
+
+    const copy = box.querySelector<HTMLButtonElement>('.share-copy')!;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        say(copy.dataset.copied!);
+        track('copy');
+      } catch {
+        say(copy.dataset.failed!);
+      }
+    });
+  });
+</script>
