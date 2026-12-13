@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parsePublishAt, taipeiDay } from './lib/schedule.mjs';
 
 // life/ 透過 content junction 讀進來；LIFE_CONTENT 可換成測試用假資料
 const life = defineCollection({
@@ -20,7 +21,17 @@ const life = defineCollection({
     lang: z.enum(['zh', 'en']).default('zh'), // en＝英文版，放在 <分版>/en/<同檔名>.md，和中文版自動配對
     series: z.string().optional(), // 系列代號；同代號的文章依日期串成系列，書架上同一本書只放一本
     image: image().optional(), // 分享預覽圖（FB、LINE），沒填就用全站的 og-image.png；建議 1200×630
-  }),
+    // 排程發文（台灣時間）：時間到之前全站看不到；到了之後文章日期改用這一天
+    publish_at: z
+      .union([z.string(), z.date()])
+      .nullish()
+      .transform((v, ctx) => {
+        if (v == null || v === '') return undefined;
+        const at = parsePublishAt(v);
+        if (!at) ctx.addIssue({ code: 'custom', message: `publish_at 看不懂：${String(v)}，請寫成 2026-12-20 08:00` });
+        return at;
+      }),
+  }).transform((d) => (d.publish_at ? { ...d, created: taipeiDay(d.publish_at) } : d)),
 });
 
 // 週報版：Gemini 每週晨報信件自動轉出來的文章，放在 repo 的 weekly/（不在 vault 裡）

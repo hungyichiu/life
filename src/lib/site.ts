@@ -61,7 +61,10 @@ export const MIN_FOR_SHELF = 3; // 至少幾本書才出現書架
 export const url = (path = '') => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 
 const isIndex = (e: Entry) => /(^|[\\/])index\.md$/.test(e.filePath ?? '');
-const isLive = (e: Entry) => e.data.publish && e.data.status !== 'draft';
+// 建置當下的時間；排程文章要等 publish_at 到了、下一次重建才會出現
+const BUILT_AT = new Date();
+const isLive = (e: Entry) =>
+  e.data.publish && e.data.status !== 'draft' && (!e.data.publish_at || e.data.publish_at <= BUILT_AT);
 const isEnglish = (e: Entry) => e.data.lang === 'en';
 
 export const sectionOf = (e: Entry) => SECTIONS.find((s) => s.key === e.id.split('/')[0]);
