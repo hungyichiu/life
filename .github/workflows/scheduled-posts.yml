@@ -1,0 +1,41 @@
+name: 排程發文
+
+# 每小時檢查一次：有 publish_at 已經到點、但上次部署之後才到點的文章，就重新部署
+on:
+  schedule:
+    - cron: '3 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  deployments: read
+
+concurrency:
+  group: scheduled-posts
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 上次部署時間
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(gh api "repos/${{ github.repository }}/deployments?environment=github-pages&per_page=1" --jq '.[0].created_at // ""')
+          echo "上次部署：${since:-（查不到）}"
+          echo "since=$since" >> "$GITHUB_OUTPUT"
+      - name: 找到點的文章
+        id: due
+        run: node scripts/schedule/due.mjs --since "${{ steps.last.outputs.since }}"
+      - name: 重新部署
+        if: steps.due.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
