@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Share from '../components/Share.astro';
-import { chineseIdOf, englishIdOf, formatDate, formatDateEn, getArticles, getEnglishArticles, headlineHtml, readingMinutes, readingMinutesEn, sectionOf, seriesOf, url } from '../lib/site';
+import { chineseIdOf, englishIdOf, formatDate, formatDateEn, getArticles, getEnglishArticles, headlineHtml, readingMinutes, readingMinutesEn, relatedOf, sectionOf, seriesOf, url } from '../lib/site';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
@@ -13,22 +13,22 @@ export async function getStaticPaths() {
   return [
     ...articles.map((entry) => ({
       params: { slug: entry.id },
-      props: { ...common, entry, series: seriesOf(entry, articles), other: enIds.has(englishIdOf(entry.id)) ? englishIdOf(entry.id) : undefined },
+      props: { ...common, entry, series: seriesOf(entry, articles), related: relatedOf(entry, articles), other: enIds.has(englishIdOf(entry.id)) ? englishIdOf(entry.id) : undefined },
     })),
     ...english.map((entry) => ({
       params: { slug: entry.id },
-      props: { ...common, entry, series: seriesOf(entry, english), other: zhIds.has(chineseIdOf(entry.id)) ? chineseIdOf(entry.id) : undefined },
+      props: { ...common, entry, series: seriesOf(entry, english), related: relatedOf(entry, english), other: zhIds.has(chineseIdOf(entry.id)) ? chineseIdOf(entry.id) : undefined },
     })),
   ];
 }
-const { entry, latest, count, series, other } = Astro.props;
+const { entry, latest, count, series, related, other } = Astro.props;
 const en = entry.data.lang === 'en';
 const alternate = other ? (en ? { zh: url(`${other}/`), en: url(`${entry.id}/`) } : { zh: url(`${entry.id}/`), en: url(`${other}/`) }) : undefined;
 const at = series.findIndex((a) => a.id === entry.id);
 const prev = at > 0 ? series[at - 1] : undefined;
 const next = at >= 0 && at < series.length - 1 ? series[at + 1] : undefined;
 const { Content } = await render(entry);
-const { title, description, created, tags, keywords, image } = entry.data;
+const { title, description, created, tags, keywords, image, note } = entry.data;
 const section = sectionOf(entry);
 ---
 <Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }} ogImage={image} lang={en ? 'en' : 'zh'} alternate={alternate}>
@@ -41,6 +41,7 @@ const section = sectionOf(entry);
         ? <div class="byline">By Chris　|　{formatDateEn(created)}　|　{readingMinutesEn(entry.body)} min read</div>
         : <div class="byline">本報特派員 Chris　｜　{formatDate(created)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>}
       <Content />
+      {note && <p class="ednote">{note}</p>}
       <div class="end">{en ? '— END —' : '— 完 —'}</div>
       <Share title={title} en={en} />
       {series.length > 1 && (
@@ -55,6 +56,22 @@ const section = sectionOf(entry);
             {prev ? <a href={url(`${prev.id}/`)}>{en ? '← Previous' : '← 上一篇'}</a> : <span />}
             {next ? <a href={url(`${next.id}/`)}>{en ? 'Next →' : '下一篇 →'}</a> : <span />}
           </div>
+        </nav>
+      )}
+      {related.length > 0 && (
+        <nav class="related" aria-label={en ? 'Related' : '相關報導'}>
+          <div class="related-head">{en ? 'Related' : '相關報導'}</div>
+          <ul>
+            {related.map((a) => {
+              const s = sectionOf(a);
+              return (
+                <li>
+                  <a href={url(`${a.id}/`)}>{a.data.title}</a>
+                  <span>{en ? formatDateEn(a.data.created) : <>{s?.name}・{formatDate(a.data.created)}</>}</span>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
       )}
       <div class="after">

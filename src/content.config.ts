@@ -20,6 +20,7 @@ const life = defineCollection({
     quote: z.string().optional(), // 書架金句
     lang: z.enum(['zh', 'en']).default('zh'), // en＝英文版，放在 <分版>/en/<同檔名>.md，和中文版自動配對
     series: z.string().optional(), // 系列代號；同代號的文章依日期串成系列，書架上同一本書只放一本
+    note: z.string().optional(), // 編者按：文末「完」字前的一句斜體附註（選填）
     image: image().optional(), // 分享預覽圖（FB、LINE），沒填就用全站的 og-image.png；建議 1200×630
     // 排程發文（台灣時間）：時間到之前全站看不到；到了之後文章日期改用這一天
     publish_at: z
