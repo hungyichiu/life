@@ -154,6 +154,16 @@ mark-red[data-type="circle"]{display:inline-block;white-space:nowrap;text-indent
 .end{text-align:center;color:var(--red);letter-spacing:.4em;margin:2.2em 0 1.4em;padding-left:.4em;font-weight:700}
 .lang-switch{float:right;font-size:13px;letter-spacing:.05em;border:1px solid var(--rule);padding:1px 8px;color:var(--ink);text-decoration:none}
 .lang-switch:hover{color:var(--red);border-color:var(--red)}
+/* 文末編者按、相關報導 */
+.article .ednote{font-style:italic;color:var(--muted);font-size:15px;line-height:1.75;margin:1.6em 0 0;padding-top:10px;border-top:1px solid var(--hair)}
+.related{margin:22px 0 0;padding-top:10px;border-top:3px double var(--rule)}
+.related-head{font-size:13px;letter-spacing:.3em;color:var(--red);font-weight:700}
+.related ul{list-style:none;padding:0;margin:4px 0 0}
+.related li{margin:0;padding:9px 0;border-bottom:1px solid var(--hair);line-height:1.5}
+.related li a{font-weight:700;text-decoration:none}
+.related li a:hover{color:var(--red)}
+.related li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.related li:last-child{border-bottom:0}
 /* 文末轉寄本文 */
 .share{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;
   margin:0 0 1.2em;padding:12px 0 4px;border-top:1px solid var(--rule)}
@@ -216,7 +226,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .reader a:hover{text-decoration:underline}
 .article img{max-width:100%;height:auto}
 .article blockquote{margin:0 0 1em;padding-left:1em;border-left:3px solid var(--hair);color:var(--muted)}
-.headline-sub{display:inline-block}
+.headline-sub,.headline .clause{display:inline-block}
 .dropcap{display:flow-root}
 .reporter-status{transition:opacity .3s}
 .reporter-status.swap{opacity:0}

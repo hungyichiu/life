@@ -122,12 +122,31 @@ export function formatDate(d: Date, weekday = false) {
 export const shortDate = (d: Date) =>
   `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
 
-/** 標題有冒號時，冒號後整段盡量不拆開，避免斷在詞中間 */
+/** 標題排版：冒號後換行；逗號、頓號前後各成一段，放不下時在標點處換行，不會只剩一兩個字掉到下一行 */
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const clauses = (s: string) => {
+  const parts = s.split(/(?<=[，、；])/).filter(Boolean);
+  return parts.length < 2 ? escapeHtml(s) : parts.map((p) => `<span class="clause">${escapeHtml(p)}</span>`).join('');
+};
 export function headlineHtml(title: string) {
   const i = title.indexOf('：');
-  if (i < 0) return escapeHtml(title);
-  return `${escapeHtml(title.slice(0, i + 1))}<span class="headline-sub">${escapeHtml(title.slice(i + 1))}</span>`;
+  if (i < 0) return clauses(title);
+  return `${escapeHtml(title.slice(0, i + 1))}<span class="headline-sub">${clauses(title.slice(i + 1))}</span>`;
+}
+
+/** 相關報導：同系列以外的文章，標籤重疊多、同一版的優先，再來是日期近的；最多 n 篇 */
+export function relatedOf(entry: Entry, articles: Entry[], n = 3) {
+  const tags = new Set(entry.data.tags);
+  const sec = sectionOf(entry)?.key;
+  const score = (a: Entry) => a.data.tags.filter((t) => tags.has(t)).length * 2 + (sectionOf(a)?.key === sec ? 1 : 0);
+  const gap = (a: Entry) => Math.abs(a.data.created.getTime() - entry.data.created.getTime());
+  return articles
+    .filter((a) => a.id !== entry.id && !(entry.data.series && a.data.series === entry.data.series))
+    .map((a) => ({ a, s: score(a) }))
+    .filter((x) => x.s > 0)
+    .sort((x, y) => y.s - x.s || gap(x.a) - gap(y.a))
+    .slice(0, n)
+    .map((x) => x.a);
 }
 
 export function readingMinutesEn(body = '') {
