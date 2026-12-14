@@ -18,6 +18,9 @@ export const SITE = {
 // 連不上時自動退回關鍵字版。
 export const CHAT = {
   endpoint: import.meta.env.PUBLIC_CHAT_ENDPOINT ?? '',
+  // 讀者留言：Web3Forms 的 access key（repo Variables 設 WEB3FORMS_KEY）。這把 key 本來就放在網頁上用，不是密碼；
+  // 沒設就不出現「留言給記者」。
+  messageKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '',
 };
 
 export const SECTIONS = [

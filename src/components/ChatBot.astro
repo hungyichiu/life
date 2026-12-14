@@ -1,8 +1,9 @@
 ---
 // 讀者服務專線：右下角的聊天框。CHAT.endpoint 有填就問 AI（Worker），否則或連不上時用站內關鍵字回答。
+// CHAT.messageKey 有填就多一個「留言給記者」：讀者留言經 Web3Forms 寄到 Chris 信箱。
 import { CHAT, url } from '../lib/site';
 ---
-<div class="chat" id="chat" data-endpoint={CHAT.endpoint} data-index={url('chat-index.json')}>
+<div class="chat" id="chat" data-endpoint={CHAT.endpoint} data-msgkey={CHAT.messageKey} data-index={url('chat-index.json')}>
   <button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatPanel">
     <span aria-hidden="true">☎</span> 讀者服務專線
   </button>
@@ -17,9 +18,11 @@ import { CHAT, url } from '../lib/site';
       <button type="button">想聊咖啡</button>
       <button type="button">最新週報</button>
       <button type="button">漂流瓶是什麼？</button>
+      {CHAT.messageKey && <button type="button" data-leave>留言給記者</button>}
     </div>
     <form class="chat-form" id="chatForm">
-      <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="想問什麼？" aria-label="訊息" />
+      <input type="checkbox" name="botcheck" class="chat-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input id="chatInput" type="text" maxlength="1000" autocomplete="off" placeholder="想問什麼？" aria-label="訊息" />
       <button type="submit">送出</button>
     </form>
     <p class="chat-note">實習記者偶爾會講錯，以報導內文為準。</p>
@@ -40,7 +43,13 @@ import { CHAT, url } from '../lib/site';
   const input = document.getElementById('chatInput') as HTMLInputElement;
   const chips = document.getElementById('chatChips')!;
   const endpoint = root.dataset.endpoint ?? '';
+  const msgKey = root.dataset.msgkey ?? '';
   const KEY = 'chris-daily-chat';
+  const honeypot = form.querySelector<HTMLInputElement>('.chat-hp')!;
+
+  // 留言模式：idle → 等內容 → 等署名 → 送出
+  let leave: { step: 'body' | 'who'; body?: string } | null = null;
+  const LEAVE_RE = /^(我要|我想)?(留言|留話|投書|爆料|聯絡(主編|記者|chris)?|找主編)/i;
 
   let history: Msg[] = [];
   let indexPromise: Promise<any> | undefined;
@@ -105,9 +114,89 @@ import { CHAT, url } from '../lib/site';
     }
   }
 
+  // 留言流程的對話不存進 history，換頁後不會重播讀者的留言
+  const say = (text: string) => bubble('assistant', text);
+
+  function startLeave() {
+    leave = { step: 'body' };
+    chips.hidden = true;
+    input.placeholder = '想跟本報說的話…';
+    say('好，我拿出筆記本了。請說，寫完按送出，我原封不動交給主編。（反悔就打「取消」）');
+  }
+
+  function endLeave() {
+    leave = null;
+    input.placeholder = '想問什麼？';
+  }
+
+  async function postMessage(body: string, who: string) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: msgKey,
+          subject: `讀者服務專線來電：${body.slice(0, 20)}`,
+          from_name: '克里斯日報讀者服務專線',
+          name: who || '匿名讀者',
+          ...(/^\S+@\S+\.\S+$/.test(who) ? { email: who } : {}),
+          message: body,
+          page: location.href,
+          botcheck: honeypot.checked,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      return res.ok && data.success !== false;
+    } catch {
+      return false;
+    }
+  }
+
+  async function leaveStep(text: string) {
+    bubble('user', text || '（不留名）');
+    input.value = '';
+    if (/^(取消|算了|不用了)$/.test(text)) {
+      endLeave();
+      say('好，當我沒來過。筆記本收起來了。');
+      return;
+    }
+    if (leave!.step === 'body') {
+      leave = { step: 'who', body: text };
+      input.placeholder = '稱呼或 email（可留空直接送出）';
+      say('記下了。要留個稱呼或 email 讓主編回你嗎？不留就直接按送出。');
+      return;
+    }
+    const body = leave!.body!;
+    input.disabled = true;
+    const typing = bubble('assistant', '記者正騎車把留言送去主編桌上……');
+    typing.classList.add('typing');
+    const ok = await postMessage(body, text);
+    typing.remove();
+    input.disabled = false;
+    if (ok) {
+      endLeave();
+      say('收到！已經塞進主編的抽屜，壓在咖啡杯底下，他一定會看到。');
+    } else {
+      leave = { step: 'who', body };
+      say('糟糕，電話線好像被老鼠咬斷了，留言沒送出去。再按一次送出試試看？');
+      input.value = text;
+    }
+    input.focus();
+  }
+
   async function send(text: string) {
-    text = text.trim().slice(0, 300);
+    text = text.trim().slice(0, leave ? 1000 : 300);
+    if (leave) {
+      if (text || leave.step === 'who') await leaveStep(text);
+      return;
+    }
     if (!text) return;
+    if (msgKey && LEAVE_RE.test(text)) {
+      bubble('user', text);
+      input.value = '';
+      startLeave();
+      return;
+    }
     bubble('user', text);
     history.push({ role: 'user', content: text });
     chips.hidden = true;
@@ -153,7 +242,9 @@ import { CHAT, url } from '../lib/site';
   form.addEventListener('submit', (e) => { e.preventDefault(); if (!input.disabled) send(input.value); });
   chips.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
-    if (b) send(b.textContent ?? '');
+    if (!b) return;
+    if (b.hasAttribute('data-leave')) startLeave();
+    else send(b.textContent ?? '');
   });
   document.addEventListener('chat:open', () => open(true));
 </script>
