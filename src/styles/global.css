@@ -288,6 +288,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .chat-form input:focus{outline:2px solid var(--red);outline-offset:-2px}
 .chat-form button{font:inherit;font-weight:700;cursor:pointer;border:0;border-left:1px solid var(--rule);
   background:var(--ink);color:var(--paper);padding:0 14px}
+.chat-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .chat-note{margin:0;padding:4px 12px 6px;font-size:11px;color:var(--muted);text-align:center}
 @media print{.chat{display:none}}
 
