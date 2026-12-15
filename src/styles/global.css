@@ -317,13 +317,27 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 @keyframes cameo-frame-b{0%{visibility:hidden}50%{visibility:visible}}
 .cameo.moving .spr-car,.cameo.moving .spr-car2,.cameo.moving .spr-car3,.cameo.moving .spr-car4{animation:cameo-rumble .5s steps(2) infinite}
 @keyframes cameo-rumble{50%{transform:translateY(-1px)}}
+/* 同事場景：程式指定顯示哪一格（.on），不跑上面的輪播動畫 */
+.cameo .spr.scripted img{visibility:hidden;animation:none}
+.cameo .spr.scripted img.on{visibility:visible}
+/* 跟主角分開移動的東西（小貓、稿紙） */
+.cameo-extra{position:absolute;left:0;bottom:4px;will-change:transform}
+.cameo-xfigs{transform-origin:bottom center}
+.cameo-extra.flip .cameo-xfigs{transform:scaleX(-1)}
+.papers{display:none;position:relative;width:60px;height:12px}
+.cameo[data-mode="crouch"] .papers{display:block}
+.papers i{position:absolute;left:0;bottom:0;opacity:0}
+.papers .sheet{width:15px;height:19px;background:#fffdf6;border:1.3px solid var(--ink);
+  background-image:repeating-linear-gradient(transparent 0 4px,#9a958a 4px 5px);background-clip:content-box;padding:3px 2px}
+.papers .pen{width:20px;height:3.5px;background:#c0392b;border:1px solid var(--ink);border-radius:2px;bottom:2px}
 
 /* 哪個場景顯示哪些角色 */
 .cameo[data-mode="run"] .spr-intern,.cameo[data-mode="chase"] .spr-corgi,.cameo[data-mode="chase2"] .spr-bull,.cameo[data-mode="chase3"] .spr-bull2,.cameo[data-mode="walk"] .spr-walk,.cameo[data-mode="deadline"] .spr-intern,
 .cameo[data-mode="deadline"] .spr-editor,.cameo[data-mode="review"] .spr-photog,.cameo[data-mode="car"] .spr-car,.cameo[data-mode="car2"] .spr-car2,.cameo[data-mode="car3"] .spr-car3,.cameo[data-mode="car4"] .spr-car4,
 .cameo[data-mode="desk"] .spr-desk,.cameo[data-mode="desk2"] .spr-desk2,.cameo[data-mode="eat"] .spr-eat,
 .cameo[data-mode="broke"] .spr-broke,.cameo[data-mode="photo"] .spr-photo,.cameo[data-mode="nap"] .spr-nap,
-.cameo[data-mode="toilet"] .spr-toilet,.cameo[data-mode="ramen"] .spr-ramen,.cameo[data-mode="bitter"] .spr-bitter,.cameo[data-mode="keys"] .spr-keys,.cameo[data-mode="sofa"] .spr-sofa,.cameo[data-mode="beans"] .spr-beans,.cameo[data-mode="vacay"] .spr-vacay{display:block}
+.cameo[data-mode="toilet"] .spr-toilet,.cameo[data-mode="ramen"] .spr-ramen,.cameo[data-mode="bitter"] .spr-bitter,.cameo[data-mode="keys"] .spr-keys,.cameo[data-mode="sofa"] .spr-sofa,.cameo[data-mode="beans"] .spr-beans,.cameo[data-mode="vacay"] .spr-vacay,
+.cameo[data-mode="cake"] .spr-cake,.cameo[data-mode="jog"] .spr-jog,.cameo[data-mode="meeting"] .spr-meeting,.cameo[data-mode="unread"] .spr-unread,.cameo[data-mode="snap"] .spr-snap,.cameo[data-mode="redpen"] .spr-redpen,.cameo[data-mode="search"] .spr-search,.cameo[data-mode="tripod"] .spr-tripod,.cameo[data-mode="leave"] .spr-leave,.cameo[data-mode="coat"] .spr-coat,.cameo[data-mode="catman"] .spr-catman,.cameo[data-mode="coffee"] .spr-coffee,.cameo[data-mode="crouch"] .spr-crouch,.cameo[data-mode="catman"] .spr-kitten{display:block}
 .cameo[data-mode="deadline"] .spr-editor{margin-right:14px;order:-1}
 /* 主編的圖是往左跑的，翻過來才是跟在記者後面追 */
 .spr-editor img{transform:scaleX(-1)}
@@ -333,6 +347,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
 .cameo[data-mode="eat"] .cameo-actor,.cameo[data-mode="broke"] .cameo-actor,.cameo[data-mode="photo"] .cameo-actor,
 .cameo[data-mode="nap"] .cameo-actor,
 .cameo[data-mode="toilet"] .cameo-actor,.cameo[data-mode="ramen"] .cameo-actor,.cameo[data-mode="bitter"] .cameo-actor,.cameo[data-mode="keys"] .cameo-actor,.cameo[data-mode="sofa"] .cameo-actor,.cameo[data-mode="beans"] .cameo-actor,.cameo[data-mode="vacay"] .cameo-actor{bottom:-130px;transition:bottom .5s ease-out}
+.cameo[data-mode="cake"] .cameo-actor,.cameo[data-mode="meeting"] .cameo-actor,.cameo[data-mode="unread"] .cameo-actor,.cameo[data-mode="snap"] .cameo-actor,.cameo[data-mode="redpen"] .cameo-actor,.cameo[data-mode="coffee"] .cameo-actor,.cameo[data-mode="leave"] .cameo-actor{bottom:-180px;transition:bottom .5s ease-out}
 .cameo.rise .cameo-actor{bottom:4px!important}
 /* 淡入淡出出場 */
 .cameo.fading.fading .cameo-actor{opacity:0;bottom:4px;transition:opacity .6s}
@@ -362,7 +377,7 @@ footer{text-align:center;margin-top:44px;border-top:3px double var(--rule);paddi
   border:1px solid var(--muted);padding:0}
 
 @media (max-width:600px){
-  .cameo-figs{scale:.8}
+  .cameo-figs,.cameo-xfigs{scale:.8}
   .cameo-say{left:16px}
   .cameo-bubble{font-size:13px;max-width:180px}
 }
