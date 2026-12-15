@@ -34,7 +34,7 @@ jobs:
         env:
           WEEKLY_FEED_URL: ${{ secrets.WEEKLY_FEED_URL }}
         run: |
-          if [ -z "$WEEKLY_FEED_URL" ]; then echo "::warning::還沒設定 WEEKLY_FEED_URL"; exit 0; fi
+          if [ -z "$WEEKLY_FEED_URL" ]; then echo "::error::secret WEEKLY_FEED_URL 是空的，抓不到週報信"; exit 1; fi
           node scripts/weekly/fetch.mjs --days "${{ inputs.days || '30' }}"
       - name: 有新週報就提交並重新部署
         if: success() || failure()
