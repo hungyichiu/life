@@ -71,3 +71,11 @@ test('smartypants 關閉：引號和破折號不被改', async () => {
   const html = await render('"quote" -- dash');
   assert.doesNotMatch(html, /[“”–—]/);
 });
+
+test('%%cameo%% 變成實習記者觸發點，其他 %%註解%% 不顯示', async () => {
+  const html = await render('第一段\n\n%%cameo%%\n\n第二段\n\n%%cameo:deadline%%\n\n%%只是註解%%\n\n第三段');
+  assert.match(html, /<div class="cameo-cue" data-scene="" aria-hidden="true"><\/div>/);
+  assert.match(html, /<div class="cameo-cue" data-scene="deadline" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(html, /%%|只是註解/);
+  assert.match(html, /第三段/);
+});

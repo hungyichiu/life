@@ -64,3 +64,10 @@ test('信裡直接寫的 **粗體** 還原成粗體', () => {
     html: '<p>精選 **2026/12/04 至 12/07** 期間</p><h2>一、SAP</h2><h4>1. 新聞</h4><p><b>一句話摘要：</b>內容</p>' });
   assert.match(markdown, /精選 \*\*2026\/12\/04 至 12\/07\*\* 期間/);
 });
+
+test('開場改寫成文末收尾，並放實習記者觸發點', () => {
+  const { markdown } = convert(feed.items[2]);
+  assert.match(markdown, /以上是本週（2026\/12\/4－12\/10）最新彙整的「美食餐飲」與「人工智慧 AI」焦點週報，實習記者跑完這週的稿了。\n\n%%cameo:run%%\n$/);
+  assert.match(markdown, /## 本週重點\n\n過去一週[^\n]*\n\n%%cameo%%\n/);
+  assert.doesNotMatch(markdown, /早安|以下為/);
+});

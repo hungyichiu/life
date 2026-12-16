@@ -328,7 +328,10 @@ import { url } from '../lib/site';
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   let shown = 0;
-  const maxShows = Math.random() < 0.5 ? 1 : 2; // 同一篇出場 1–2 次
+  // 文章裡的觸發點（Markdown 寫 %%cameo%% 或 %%cameo:場景%%）：讀者讀到那裡，記者一定出場。
+  // 有觸發點的頁面只由觸發點出場（最多兩個），不再隨機出場，維持「不要煩」
+  const cues = [...document.querySelectorAll<HTMLElement>('.article .cameo-cue')].slice(0, 2);
+  const maxShows = cues.length || (Math.random() < 0.5 ? 1 : 2); // 同一篇出場 1–2 次
   // 這次來訪的第一場：進站約 1 秒就出來（圖先預載）；之後換頁改成 20–40 秒、要停下來讀才出現，免得每頁都衝出來
   const VISIT = 'chris-daily-cameo-seen';
   const firstOfVisit = !sessionStorage.getItem(VISIT);
@@ -350,18 +353,19 @@ import { url } from '../lib/site';
 
   // 找讀者正在讀的段落：底緣落在畫面 35%–90% 高度的文章段落，挑最接近 60% 的那段；找不到就留在底部
   const home = cameo.parentElement!;
-  function openSlot() {
+  function openSlot(anchor?: HTMLElement) {
     const blocks = [...document.querySelectorAll<HTMLElement>('.article > p, .article > ul, .article > ol, .article > blockquote, .article > figure, .article > table')];
     const h = innerHeight;
     const target = blocks
       .map((el) => ({ el, y: el.getBoundingClientRect().bottom }))
       .filter(({ y }) => y > h * 0.35 && y < h * 0.9)
       .sort((a, b) => Math.abs(a.y - h * 0.6) - Math.abs(b.y - h * 0.6))[0];
-    if (!target) return null;
+    const at = anchor ?? target?.el;
+    if (!at) return null;
     const slot = document.createElement('div');
     slot.className = 'cameo-slot';
     slot.setAttribute('aria-hidden', 'true');
-    target.el.after(slot);
+    at.after(slot);
     slot.append(cameo);
     cameo.classList.add('inline');
     void slot.offsetHeight;
@@ -394,10 +398,55 @@ import { url } from '../lib/site';
   }
   requestAnimationFrame(keepBubbleInside);
 
-  // 吃喝版的文章，飯桌出場機會高一點
+  // 出場機率：每個「籤」權重 1，同類場景平分一籤（被狗追、老爺車、辦公桌、生活、同事）；吃喝版多 4 籤給吃喝場景。
+  // 再依讀者自己的時鐘調整（作息相符的場景 ×3），最近看過的場景機率降低，逛久了不會一直看到同一個。
+  // 網址加 ?hour=12（0–23）、?day=6（0=週日）、?date=28 可以預覽不同時段。
+  const RECENT = 'cameo-recent';
+  const qs = new URLSearchParams(location.search);
+  function clock() {
+    const now = new Date();
+    const q = (k: string, d: number) => (qs.has(k) && !Number.isNaN(Number(qs.get(k))) ? Number(qs.get(k)) : d);
+    return { h: q('hour', now.getHours() + now.getMinutes() / 60), day: q('day', now.getDay()), date: q('date', now.getDate()) };
+  }
+  function routine(): string[] {
+    const { h, day, date } = clock();
+    const weekend = day === 0 || day === 6;
+    const out: string[] = [];
+    if (h >= 7 && h < 10) out.push('bitter', 'keys', 'run', 'coffee', 'beans');
+    if (h >= 11.5 && h < 13.5) out.push('eat', 'ramen', 'cake');
+    if (h >= 13 && h < 15.5) out.push('nap', 'meeting');
+    if (h >= 17 && h < 19.5) out.push('leave', 'jog', 'coat');
+    if (h >= 21 || h < 2) out.push('deadline', 'sofa', 'redpen');
+    if (h >= 2 && h < 6) out.push('desk', 'desk2', 'deadline');
+    if (weekend) out.push('vacay', 'sofa', 'walk');
+    else out.push('meeting', 'unread', 'review');
+    if (date >= 25) out.push('broke');
+    return out;
+  }
   function chooseMode() {
-    const modes = ['run', pick(['chase', 'chase2', 'chase3']), 'walk', 'deadline', 'review', pick(['car', 'car2', 'car3', 'car4']), pick(['desk', 'desk2']), 'eat', 'broke', 'photo', 'nap', pick(LIFE), pick(LIFE), pick(CREW), pick(CREW), pick(CREW), ...(location.pathname.includes('/eat-drink/') ? ['eat', 'eat', pick(['ramen', 'bitter', 'beans']), pick(['cake', 'coffee'])] : [])].filter((m) => !(reduce && SCRIPTED_MODES.includes(m)));
-    return modes[Math.floor(Math.random() * modes.length)];
+    const w = new Map<string, number>();
+    const add = (ms: string[], n = 1) => ms.forEach((m) => w.set(m, (w.get(m) ?? 0) + n / ms.length));
+    ['run', 'walk', 'deadline', 'review', 'eat', 'broke', 'photo', 'nap'].forEach((m) => add([m]));
+    add(['chase', 'chase2', 'chase3']);
+    add(['car', 'car2', 'car3', 'car4']);
+    add(['desk', 'desk2']);
+    add(LIFE, 2);
+    add(CREW, 3);
+    if (location.pathname.includes('/eat-drink/')) { add(['eat'], 2); add(['ramen', 'bitter', 'beans']); add(['cake', 'coffee']); }
+    new Set(routine()).forEach((m) => w.has(m) && w.set(m, w.get(m)! * 3));
+    let recent: string[] = [];
+    try { recent = JSON.parse(localStorage.getItem(RECENT) ?? '[]'); } catch {}
+    recent.forEach((m, i) => w.has(m) && w.set(m, w.get(m)! * (i === 0 ? 0.1 : 0.4)));
+    const list = [...w].filter(([m]) => !(reduce && SCRIPTED_MODES.includes(m)));
+    let r = Math.random() * list.reduce((t, [, n]) => t + n, 0);
+    for (const [m, n] of list) if ((r -= n) <= 0) return m;
+    return list[list.length - 1][0];
+  }
+  function remember(m: string) {
+    try {
+      const recent: string[] = JSON.parse(localStorage.getItem(RECENT) ?? '[]');
+      localStorage.setItem(RECENT, JSON.stringify([m, ...recent.filter((x) => x !== m)].slice(0, 6)));
+    } catch {}
   }
   let nextMode = chooseMode();
   // 來訪第一場要在 1 秒左右出現：一進站就先載好這一場的圖
@@ -619,16 +668,19 @@ import { url } from '../lib/site';
     cameo.classList.remove('talk');
   }
 
-  async function perform() {
+  async function perform(cue?: HTMLElement) {
     running = true;
-    const mode = forced ?? nextMode;
-    nextMode = chooseMode();
+    const asked = cue?.dataset.scene;
+    const known = asked && cameo.querySelector(`.spr[data-in~="${asked}"]`) && !(reduce && SCRIPTED_MODES.includes(asked));
+    const mode = forced ?? (known ? asked! : nextMode);
+    if (!known || forced) nextMode = chooseMode();
+    if (!forced) remember(mode);
     // 整場控制在 8–13 秒：原地場景忙 3.2 秒＋打招呼 5 秒；經過型的進出加起來最多 5 秒，停下來打招呼 7.5 秒
     const hold = STATIC.includes(mode) ? 5000 : 7500;
     const busy = 3200; // 原地場景先忙一陣子
     cameo.dataset.mode = mode;
     // 以畫面底部為主；文章頁偶爾（約兩成）改在段落之間演出：在讀者正在讀的段落下方撐開一塊，演完再收起來
-    const slot = (forcedWhere ?? (Math.random() < 0.2 ? 'inline' : 'bottom')) === 'inline' ? openSlot() : null;
+    const slot = cue ? openSlot(cue) : (forcedWhere ?? (Math.random() < 0.2 ? 'inline' : 'bottom')) === 'inline' ? openSlot() : null;
     if (slot) await wait(500);
     // 圖是 lazy 載入，出場前先把這個場景的圖載好，免得跑到一半才冒出來
     const imgs = [...cameo.querySelectorAll<HTMLImageElement>('.spr')]
@@ -738,6 +790,13 @@ import { url } from '../lib/site';
   // 每 0.25 秒看一次：到時間、讀者沒在捲動、聊天框沒開、分頁在前景，才出場；每頁 1–2 次
   setInterval(() => {
     if (running || dismissed || shown >= maxShows || chatOpen || document.hidden) return;
+    if (cues.length && !forced) {
+      // 觸發點捲到畫面 30%–85% 高度、讀者停下來 0.6 秒，就在那段之後演出；每個觸發點只演一次
+      const h = innerHeight;
+      const cue = cues.find((c) => !c.dataset.done && c.getBoundingClientRect().top > h * 0.3 && c.getBoundingClientRect().top < h * 0.85);
+      if (cue && Date.now() - lastScroll > 600) { cue.dataset.done = '1'; perform(cue); }
+      return;
+    }
     // 來訪第一場不管讀者有沒有在滑都出場；其他都要停下來 4 秒以上
     if (Date.now() < dueAt || (!(firstOfVisit && !shown) && Date.now() - lastScroll < 4000)) return;
     perform();

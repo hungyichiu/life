@@ -100,6 +100,14 @@ const SUMMARY = /核心摘要|全盤|總結|本週重點|本期重點|綜合觀�
 const RANGE = /(\d{4}\/\d{1,2}\/\d{1,2})\s*[–—~－-]\s*((?:\d{4}\/)?\d{1,2}(?:\/\d{1,2})?)/;
 const strip = (md) => md.replace(/^\*\*[^*]*\*\*[：:]?\s*/, '');
 
+/** 信件開場放到文末當收尾：「早安！這是本週…，以下為過去一週內的新動態精選：」→「以上是本週…，實習記者跑完這週的稿了。」 */
+export function closing(text) {
+  return text
+    .replace(/^早安[！!，,]\s*/, '')
+    .replace(/^這是/, '以上是')
+    .replace(/[，,]?\s*以下(?:為|是)[^。]*?[：:]\s*$/, '，實習記者跑完這週的稿了。');
+}
+
 /**
  * @param {{id:string, subject:string, date:string, html:string}} mail
  * @returns {{path:string, markdown:string, topic:object, date:string, stories:number}}
@@ -161,10 +169,11 @@ export function convert(mail) {
     '',
     '> 這份週報由 Gemini 每週自動蒐集整理、自動上稿，Chris 沒有逐條查證；細節請以各則的來源連結為準。',
     '',
-    ...(summary.length ? ['## 本週重點', '', summary.join('\n\n'), ''] : []),
+    ...(summary.length ? ['## 本週重點', '', summary.join('\n\n'), '', '%%cameo%%', ''] : []),
     body.join('\n\n'),
     '',
-    ...(intro.length ? ['---', '', intro.join('\n\n'), ''] : []),
+    // 信件開場（「早安！這是本週…以下為…精選：」）改寫成文末的收尾句，後面接實習記者跑去交稿
+    ...(intro.length ? ['---', '', closing(intro.join('\n\n')), '', '%%cameo:run%%', ''] : []),
   ];
   return { path: `${topic.key}/${date}.md`, markdown: parts.join('\n'), topic, date, stories };
 }

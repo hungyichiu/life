@@ -48,6 +48,22 @@ export function remarkObsidian() {
     const files = fs.existsSync(root) ? listMarkdown(root) : [];
     const warn = (msg) => console.warn(`[obsidian] ${file.path ?? '(導言)'}: ${msg}`);
 
+    // %%註解%%：Obsidian 的隱形註解，網頁上不顯示；整段只有 %%cameo%% 或 %%cameo:場景%% 時，
+    // 換成實習記者的觸發點（讀者讀到這裡，記者一定會在這段之後出場）
+    visit(tree, 'paragraph', (node, index, parent) => {
+      if (!parent || index === undefined) return;
+      const only = node.children.length === 1 && node.children[0].type === 'text' ? node.children[0].value.trim() : null;
+      const cue = only?.match(/^%%\s*cameo(?::\s*([\w-]+))?\s*%%$/);
+      if (cue) {
+        parent.children[index] = { type: 'html', value: `<div class="cameo-cue" data-scene="${cue[1] ?? ''}" aria-hidden="true"></div>` };
+        return;
+      }
+      if (only && /^%%[\s\S]*%%$/.test(only)) {
+        parent.children.splice(index, 1);
+        return index;
+      }
+    });
+
     visit(tree, 'blockquote', (node) => {
       const first = node.children[0];
       const text = first?.type === 'paragraph' ? first.children[0] : null;
