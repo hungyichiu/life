@@ -64,3 +64,10 @@ test('信裡直接寫的 **粗體** 還原成粗體', () => {
     html: '<p>精選 **2026/12/04 至 12/07** 期間</p><h2>一、SAP</h2><h4>1. 新聞</h4><p><b>一句話摘要：</b>內容</p>' });
   assert.match(markdown, /精選 \*\*2026\/12\/04 至 12\/07\*\* 期間/);
 });
+
+test('信件開場放在文章最前面，不在文末', () => {
+  const { markdown } = convert(feed.items[2]);
+  const intro = markdown.indexOf('早安！');
+  assert.ok(intro > 0 && intro < markdown.indexOf('## 本週重點'));
+  assert.doesNotMatch(markdown.trimEnd(), /精選：$/);
+});

@@ -161,10 +161,11 @@ export function convert(mail) {
     '',
     '> 這份週報由 Gemini 每週自動蒐集整理、自動上稿，Chris 沒有逐條查證；細節請以各則的來源連結為準。',
     '',
+    // 信件開場（「以下為…精選：」）放在最前面當導言，不放文末
+    ...(intro.length ? [intro.join('\n\n'), ''] : []),
     ...(summary.length ? ['## 本週重點', '', summary.join('\n\n'), ''] : []),
     body.join('\n\n'),
     '',
-    ...(intro.length ? ['---', '', intro.join('\n\n'), ''] : []),
   ];
   return { path: `${topic.key}/${date}.md`, markdown: parts.join('\n'), topic, date, stories };
 }
