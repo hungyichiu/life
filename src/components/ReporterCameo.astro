@@ -802,13 +802,14 @@ import { url } from '../lib/site';
     perform();
   }, 250);
 
-  // 文末重點整理掉完之後（KeyPoints 發出 keypoints:landed），隔 2.5–4.5 秒隨機加演一場，在畫面底部；
-  // 一頁最多還是 2 場。機率預設一半，body 加 data-land-cameo="1" 可以每次都出場（預覽用）
+  // 文末重點整理掉完之後（KeyPoints 發出 keypoints:landed），隔 2.5–4.5 秒加演一場（角色隨機），在畫面底部；
+  // 這場是看到底的獎勵，不算在每頁 1–2 場裡（Chris 2026-12-22）。一定出場；body 的 data-land-cameo 可改成機率（例如 0.5）
   document.addEventListener('keypoints:landed', async () => {
-    const chance = Number(document.body.dataset.landCameo ?? 0.5);
-    if (running || dismissed || chatOpen || shown >= 2 || Math.random() >= chance) return;
+    const chance = Number(document.body.dataset.landCameo ?? 1);
+    if (running || dismissed || chatOpen || Math.random() >= chance) return;
     await wait(2500 + Math.random() * 2000);
-    if (running || dismissed || chatOpen || shown >= 2 || document.hidden) return;
+    if (dismissed || chatOpen || document.hidden) return;
+    while (running) await wait(500); // 前一場還在演就等它演完
     perform(undefined, 'bottom');
   });
 
