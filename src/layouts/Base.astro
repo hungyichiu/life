@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Masthead from '../components/Masthead.astro';
+import KeyPoints from '../components/KeyPoints.astro';
 import RedPen from '../components/RedPen.astro';
 import ChatBot from '../components/ChatBot.astro';
 import ReporterCameo from '../components/ReporterCameo.astro';
@@ -72,6 +73,7 @@ const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
       </footer>
     </div>
     <RedPen />
+    <KeyPoints />
     <ReporterCameo />
     <ChatBot />
     {import.meta.env.PROD && (
