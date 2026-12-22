@@ -82,6 +82,7 @@
 
     let got = 0; // 已收進的數量
     let landed = false; // 是否已落進文末
+    let announced = false; // 掉完的通知只發一次（給客串動畫）
     let open = false;
 
     function jump(i: number) {
@@ -151,6 +152,9 @@
       const top = Math.max(list.getBoundingClientRect().top, 0);
       setOpenQuiet();
       final.classList.add('in');
+      const last = 90 * Math.min(total - 1, 14) + 760;
+      if (!announced) setTimeout(() => document.dispatchEvent(new Event('keypoints:landed')), reduce ? 0 : last);
+      announced = true;
       if (reduce) return;
       finalItems.forEach((li, i) => {
         const to = li.getBoundingClientRect();
