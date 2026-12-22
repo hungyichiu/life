@@ -1,0 +1,246 @@
+---
+// 滑動累積重點：讀到一個重點，它就收進畫面上方的「本篇重點」；滑到文末，收齊的重點落進文末的重點整理。
+// 重點從哪來：
+//   一般文章：文中單獨一行 %%pin%% 或 %%pin:短句%%，標記它後面那一段（短句省略時取那段第一句）
+//   週報：每則新聞的小標（h3）自動當重點
+// 沒有重點的頁面什麼都不做。
+---
+<script>
+  const article = document.querySelector<HTMLElement>('article.article');
+  const end = article?.querySelector<HTMLElement>(':scope > .end');
+
+  type Pin = { src: HTMLElement; short: string; full: string };
+
+  function shorten(text: string, max = 30) {
+    const t = text.replace(/\s+/g, ' ').trim();
+    const first = t.split(/(?<=[。！？!?])/)[0];
+    return first.length > max ? first.slice(0, max - 1) + '…' : first;
+  }
+
+  function collect(): Pin[] {
+    if (!article) return [];
+    const pins: Pin[] = [];
+    article.querySelectorAll<HTMLElement>('.kp-cue').forEach((cue) => {
+      let src = cue.nextElementSibling as HTMLElement | null;
+      while (src && (src.classList.contains('cameo-cue') || src.classList.contains('kp-cue'))) src = src.nextElementSibling as HTMLElement | null;
+      if (!src) return;
+      const given = cue.dataset.text?.trim();
+      pins.push({ src, short: given || shorten(src.textContent ?? ''), full: given || shorten(src.textContent ?? '', 60) });
+    });
+    if (!pins.length && article.classList.contains('weekly-article')) {
+      article.querySelectorAll<HTMLElement>(':scope > h3').forEach((h) => {
+        const full = (h.textContent ?? '').trim();
+        const head = full.split(/[：！:]/)[0];
+        pins.push({ src: h, short: shorten(head.length >= 6 ? head : full, 34), full });
+      });
+    }
+    return pins;
+  }
+
+  const pins = collect();
+  if (article && end && pins.length >= 2) start(article, end, pins);
+
+  function start(article: HTMLElement, end: HTMLElement, pins: Pin[]) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const total = pins.length;
+
+    // 畫面上方的收集盤
+    const tray = document.createElement('aside');
+    tray.className = 'kp-tray';
+    tray.setAttribute('aria-label', '本篇重點');
+    tray.innerHTML = `
+      <button class="kp-head" type="button" aria-expanded="false">
+        <b>本篇重點</b><span class="kp-count"></span><span class="kp-bar"><i></i></span><span class="kp-toggle">展開</span>
+      </button>
+      <div class="kp-deck" aria-hidden="true"></div>
+      <ol class="kp-list"></ol>`;
+    document.body.appendChild(tray);
+    const head = tray.querySelector<HTMLButtonElement>('.kp-head')!;
+    const count = tray.querySelector<HTMLElement>('.kp-count')!;
+    const bar = tray.querySelector<HTMLElement>('.kp-bar i')!;
+    const deck = tray.querySelector<HTMLElement>('.kp-deck')!;
+    const list = tray.querySelector<HTMLOListElement>('.kp-list')!;
+
+    // 文末的重點整理
+    const final = document.createElement('section');
+    final.className = 'kp-final';
+    final.innerHTML = `<div class="kp-final-head">本篇重點</div><ol></ol>`;
+    const finalList = final.querySelector('ol')!;
+    pins.forEach((p, i) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = p.full;
+      a.addEventListener('click', (e) => { e.preventDefault(); jump(i); });
+      li.appendChild(a);
+      finalList.appendChild(li);
+    });
+    end.before(final);
+    const finalItems = [...finalList.children] as HTMLElement[];
+
+    pins.forEach((p) => p.src.classList.add('kp-src'));
+
+    let got = 0; // 已收進的數量
+    let landed = false; // 是否已落進文末
+    let announced = false; // 掉完的通知只發一次（給客串動畫）
+    let open = false;
+
+    function jump(i: number) {
+      const y = pins[i].src.getBoundingClientRect().top + scrollY - innerHeight * 0.35;
+      scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      setOpen(false);
+    }
+    function setOpen(v: boolean) {
+      open = v;
+      tray.classList.toggle('open', v);
+      head.setAttribute('aria-expanded', String(v));
+      tray.querySelector('.kp-toggle')!.textContent = v ? '收起' : '展開';
+      render(-1);
+    }
+    head.addEventListener('click', () => setOpen(!open));
+
+    function visibleCount() {
+      return open ? got : innerWidth < 640 ? 2 : 3;
+    }
+
+    // 依 got 重畫收集盤；fresh 是剛收進的那一則（要飛進來）
+    function render(fresh: number) {
+      count.textContent = `${got} / ${total}`;
+      bar.style.width = `${(got / total) * 100}%`;
+      const show = Math.min(got, visibleCount());
+      const hidden = got - show;
+      deck.innerHTML = '';
+      for (let k = 0; k < Math.min(hidden, 6); k++) deck.appendChild(document.createElement('i'));
+      deck.dataset.more = hidden > 0 ? `前面還有 ${hidden} 則` : '';
+      list.innerHTML = '';
+      for (let i = got - show; i < got; i++) {
+        const li = document.createElement('li');
+        li.value = i + 1;
+        li.textContent = pins[i].short;
+        li.addEventListener('click', () => jump(i));
+        if (i === got - 1) li.classList.add('latest');
+        list.appendChild(li);
+        if (i === fresh && !reduce) fly(pins[i].src, li);
+      }
+      tray.classList.toggle('show', got > 0 && !landed);
+    }
+
+    // 剛收進的那一則：從原文位置縮小飛進收集盤
+    function fly(src: HTMLElement, li: HTMLElement) {
+      const from = src.getBoundingClientRect();
+      const to = li.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = 'kp-ghost';
+      ghost.textContent = li.textContent;
+      const fs = parseFloat(getComputedStyle(src).fontSize);
+      Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
+      document.body.appendChild(ghost);
+      const s = Math.min(fs / 14, 1.6);
+      li.style.opacity = '0';
+      ghost.animate(
+        [
+          { transform: `translate(${from.left - to.left}px, ${Math.max(from.top, to.bottom) - to.top}px) scale(${s})`, opacity: 0.25 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      ).finished.then(() => { ghost.remove(); li.style.opacity = ''; }, () => ghost.remove());
+      src.animate([{ backgroundColor: 'var(--tape)' }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
+    }
+
+    // 落進文末：收集盤收上去，收齊的重點從畫面上方一則接一則掉進文末的重點整理
+    function land() {
+      const top = Math.max(list.getBoundingClientRect().top, 0);
+      setOpenQuiet();
+      final.classList.add('in');
+      const last = 90 * Math.min(total - 1, 14) + 760;
+      if (!announced) setTimeout(() => document.dispatchEvent(new Event('keypoints:landed')), reduce ? 0 : last);
+      announced = true;
+      if (reduce) return;
+      finalItems.forEach((li, i) => {
+        const to = li.getBoundingClientRect();
+        const dy = top - to.top;
+        li.animate(
+          [
+            { transform: `translateY(${dy}px) rotate(${i % 2 ? 2 : -2}deg)`, opacity: 0 },
+            { transform: `translateY(${dy * 0.85}px)`, opacity: 1, offset: 0.12 },
+            { transform: 'translateY(0)', offset: 0.72, easing: 'ease-out' },
+            { transform: 'translateY(-7px)', offset: 0.85, easing: 'ease-in' },
+            { transform: 'none' },
+          ],
+          { duration: 760, delay: 90 * Math.min(i, 14), easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'backwards' },
+        );
+      });
+    }
+    function setOpenQuiet() {
+      open = false;
+      tray.classList.remove('open');
+      head.setAttribute('aria-expanded', 'false');
+    }
+
+    function update() {
+      const line = Math.max(tray.getBoundingClientRect().bottom, 0) + 12;
+      // 重點滑到收集盤底下就收進來：段落頂端過線即算讀到
+      let n = 0;
+      while (n < total && pins[n].src.getBoundingClientRect().top < Math.max(line, 90)) n++;
+      const shouldLand = final.getBoundingClientRect().top < innerHeight * 0.8;
+      if (shouldLand !== landed) {
+        landed = shouldLand;
+        if (landed) { got = total; land(); }
+        else { final.classList.remove('in'); got = n; }
+        render(-1);
+        return;
+      }
+      if (landed || n === got) return;
+      const fresh = n === got + 1 ? n - 1 : -1;
+      got = n;
+      render(fresh);
+    }
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; update(); });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+  }
+</script>
+
+<style is:global>
+  .kp-tray{position:fixed;top:0;left:50%;width:min(680px,calc(100vw - 16px));z-index:45;
+    transform:translate(-50%,-110%);transition:transform .35s ease;
+    background:var(--paper);border:1px solid var(--rule);border-top:0;
+    box-shadow:0 6px 14px -8px rgba(0,0,0,.35);font-size:14px;line-height:1.5}
+  .kp-tray.show{transform:translate(-50%,0)}
+  .kp-head{display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;background:none;border:0;
+    border-bottom:3px double var(--rule);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+  .kp-head b{letter-spacing:.15em}
+  .kp-count{font-variant-numeric:tabular-nums;color:var(--red);font-weight:700}
+  .kp-bar{flex:1;height:2px;background:var(--hair);position:relative}
+  .kp-bar i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .4s ease}
+  .kp-toggle{font-size:12px;color:var(--muted)}
+  .kp-deck{position:relative;margin:0 12px}
+  .kp-deck:not(:empty){padding:5px 0 1px;min-height:18px}
+  .kp-deck i{display:block;height:3px;margin:0 2px 1px;border-top:1px solid var(--hair)}
+  .kp-deck::after{content:attr(data-more);position:absolute;right:0;top:2px;font-size:11px;color:var(--muted);background:var(--paper);padding-left:6px}
+  .kp-list{margin:0;padding:4px 12px 8px 2.4em;max-height:55vh;overflow:auto}
+  .kp-list li{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0;color:var(--muted)}
+  .kp-list li::marker{color:var(--red);font-weight:700}
+  .kp-list li.latest{color:var(--ink);font-weight:700}
+  .kp-tray.open .kp-list li{white-space:normal}
+  .kp-ghost{position:fixed;z-index:46;pointer-events:none;font-size:14px;font-weight:700;line-height:1.5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform-origin:top left;color:var(--ink)}
+  .article .kp-src{scroll-margin-top:120px}
+
+  .kp-final{margin:2.2em 0 0;border-top:3px double var(--rule);border-bottom:1px solid var(--rule);padding:10px 0 6px}
+  .kp-final-head{font-weight:900;letter-spacing:.3em;color:var(--red);font-size:15px;margin-bottom:4px}
+  .kp-final ol{margin:0;padding-left:1.6em;font-size:16px;line-height:1.7}
+  .kp-final li{margin:.25em 0;position:relative;z-index:2;background:var(--paper)}
+  .kp-final li::marker{color:var(--red);font-weight:700}
+  .article .kp-final a{text-decoration:none}
+  .kp-final:not(.in) li{opacity:0}
+  .kp-final:not(.in) ol{min-height:2em}
+  @media (prefers-reduced-motion:reduce){.kp-tray,.kp-bar i{transition:none}}
+  @media print{.kp-tray{display:none}.kp-final li{opacity:1!important}}
+</style>

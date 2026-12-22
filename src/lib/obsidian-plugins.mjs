@@ -58,6 +58,13 @@ export function remarkObsidian() {
         parent.children[index] = { type: 'html', value: `<div class="cameo-cue" data-scene="${cue[1] ?? ''}" aria-hidden="true"></div>` };
         return;
       }
+      // %%pin%% 或 %%pin:短句%%：下一段是本篇重點，讀到時收進畫面上方的「本篇重點」
+      const pin = only?.match(/^%%\s*pin(?::\s*([\s\S]+?))?\s*%%$/);
+      if (pin) {
+        const text = (pin[1] ?? '').replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]);
+        parent.children[index] = { type: 'html', value: `<div class="kp-cue" data-text="${text}" aria-hidden="true"></div>` };
+        return;
+      }
       if (only && /^%%[\s\S]*%%$/.test(only)) {
         parent.children.splice(index, 1);
         return index;
