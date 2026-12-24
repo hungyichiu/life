@@ -169,7 +169,7 @@ export const POJUN: Trinket[] = [
   },
 ];
 
-// Chris 說要留下的東西：愛樂壓、香蕉、燈泡、書、筆記、鉛筆、耳機（加上報頭本身的報紙）
+// Chris 說要留下的東西：愛樂壓、香蕉、燈泡、書、筆記、鉛筆、耳機、茶（加上報頭本身的報紙）
 export const MINE: Trinket[] = [
   {
     id: 'aeropress', name: '愛樂壓',
@@ -185,6 +185,7 @@ export const MINE: Trinket[] = [
   { id: 'notes', name: '筆記', emoji: '📝' },
   { id: 'pencil', name: '鉛筆', emoji: '✏️' },
   { id: 'headphones', name: '耳機', emoji: '🎧' },
+  { id: 'tea', name: '茶', emoji: '🍵' },
   { id: 'paper', name: '報紙', emoji: '📰' },
 ];
 
