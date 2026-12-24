@@ -1,0 +1,135 @@
+---
+// 聖誕特效：飄雪＋報頭積雪。只在台灣時間 12/24、12/25 出現，過了自動消失（每年都會再來）。
+// 預覽：網址加 ?snow=1 強制開、?snow=0 強制關。
+---
+<script>
+  const qs = new URLSearchParams(location.search);
+  const force = qs.get('snow');
+  const tw = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit' }).format(new Date());
+  const inSeason = tw === '12-24' || tw === '12-25';
+  const on = force === '1' || (force !== '0' && inSeason);
+
+  if (on) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    capNameplate();
+    if (!reduce) fall();
+  }
+
+  // ===== 報頭積雪：一團雪蓋在報名上半部 =====
+  function capNameplate() {
+    const plate = document.querySelector<HTMLElement>('.nameplate');
+    if (!plate) return;
+    const walker = document.createTreeWalker(plate, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.textContent!.trim() && !n.parentElement!.closest('small') ? 1 : 2),
+    });
+    const text = walker.nextNode();
+    if (!text) return;
+    const cap = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    cap.setAttribute('class', 'snowcap');
+    cap.setAttribute('aria-hidden', 'true');
+    plate.appendChild(cap);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    const draw = () => {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const r = range.getBoundingClientRect();
+      const p = plate.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(plate).fontSize);
+      if (!r.width) return;
+      const pad = fs * 0.1;
+      const w = r.width + pad * 2;
+      const h = fs * 0.62;
+      seed = 7;
+      // 上緣：連在一起、圓滾滾的雪堆；下緣：沿字掛下來，偶爾垂一坨
+      const d: string[] = [];
+      const lumps = Math.max(3, Math.round(w / (fs * 0.9)));
+      const seg = (w * 0.92) / lumps;
+      const dip = () => h * (0.2 + rnd() * 0.06);
+      let y0 = dip();
+      d.push(`M0 ${h * 0.6}`, `C0 ${y0} ${w * 0.02} ${y0} ${w * 0.04} ${y0}`);
+      for (let i = 0; i < lumps; i++) {
+        const x0 = w * 0.04 + seg * i, x1 = x0 + seg;
+        const peak = h * (0.02 + rnd() * 0.1), y1 = dip();
+        d.push(`C${x0 + seg * 0.08} ${peak} ${x1 - seg * 0.08} ${peak} ${x1} ${y1}`);
+        y0 = y1;
+      }
+      d.push(`C${w * 0.98} ${y0} ${w} ${y0} ${w} ${h * 0.6}`);
+      const drips = Math.max(5, Math.round(w / (fs * 0.5)));
+      const ds = w / drips;
+      for (let i = drips; i > 0; i--) {
+        const x1 = ds * (i - 1), xm = ds * (i - 0.5);
+        const y = h * (rnd() < 0.25 ? 0.92 + rnd() * 0.08 : 0.66 + rnd() * 0.1);
+        d.push(`Q${xm + ds / 2} ${y} ${xm} ${y} Q${xm - ds / 2} ${y} ${x1} ${h * (0.58 + rnd() * 0.05)}`);
+      }
+      d.push('Z');
+      cap.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      cap.setAttribute('width', String(w));
+      cap.setAttribute('height', String(h));
+      cap.style.left = `${r.left - p.left - pad}px`;
+      cap.style.top = `${r.top - p.top + fs * 0.02}px`;
+      cap.innerHTML = `<defs><linearGradient id="snowShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fdfdfb"/><stop offset="1" stop-color="#e6ebf0"/></linearGradient></defs><path d="${d.join(' ')}" fill="url(#snowShade)"/>`;
+    };
+    draw();
+    document.fonts?.ready.then(draw);
+    addEventListener('resize', draw);
+  }
+
+  // ===== 飄雪：一層 canvas，不擋點擊，分頁看不到時暫停 =====
+  function fall() {
+    const c = document.createElement('canvas');
+    c.className = 'snowfall';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d')!;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let W = 0, H = 0;
+    type Flake = { x: number; y: number; r: number; vy: number; sway: number; ph: number };
+    let flakes: Flake[] = [];
+    const make = (y?: number): Flake => ({
+      x: Math.random() * W, y: y ?? Math.random() * H, r: 1 + Math.random() * 2.6,
+      vy: 18 + Math.random() * 32, sway: 8 + Math.random() * 18, ph: Math.random() * 6.28,
+    });
+    const resize = () => {
+      W = innerWidth; H = innerHeight;
+      c.width = W * dpr; c.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, (W * H) / 14000));
+      flakes = Array.from({ length: n }, () => make());
+    };
+    resize();
+    addEventListener('resize', resize);
+    let last = performance.now(), raf = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = 'rgba(60,50,35,.35)';
+      ctx.shadowBlur = 2;
+      for (const f of flakes) {
+        f.y += f.vy * dt;
+        f.ph += dt * 1.2;
+        const x = f.x + Math.sin(f.ph) * f.sway;
+        if (f.y > H + 5) Object.assign(f, make(-5));
+        ctx.globalAlpha = 0.55 + f.r / 8;
+        ctx.beginPath();
+        ctx.arc(x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    });
+  }
+</script>
+
+<style is:global>
+  .snowfall{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35}
+  .snowcap{position:absolute;pointer-events:none;z-index:3;overflow:visible;
+    filter:drop-shadow(0 2px 2px rgba(60,50,35,.28))}
+</style>
