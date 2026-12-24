@@ -75,7 +75,6 @@ import { url } from '../lib/site';
   const base = box.dataset.base!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NEED = 7;
-  const GAP = 380; // 兩下之間超過這麼久就重新算
 
   // 最近看過的不要馬上又出現
   const recentKey = 'extra-recent';
@@ -194,6 +193,8 @@ import { url } from '../lib/site';
   if (plate) {
     let count = 0, last = 0, timer = 0;
     const link = plate.querySelector('a');
+    // 兩下之間超過這麼久就重新算。首頁報頭不是連結，可以放寬（手機手指點得比較慢）；內頁單點要等這麼久才換頁，所以短一點
+    const GAP = link ? 400 : 550;
     plate.addEventListener('click', (e) => {
       const t = e.target as Element;
       // 節日特效放在報頭上的小物（雪球等）自己處理，不算
