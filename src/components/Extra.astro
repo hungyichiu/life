@@ -1,0 +1,266 @@
+---
+// 彩蛋：報頭（報名那行字）連點七下，整份報紙翻面，印出一張假新聞號外。
+// 站上不放任何提示，讓讀者自己發現。內頁的報頭是回頭版的連結：單點照常回頭版（等一下確定沒有接著點才換頁）。
+import { url } from '../lib/site';
+---
+<div class="hx" id="hx-extra" role="dialog" aria-modal="true" aria-label="號外" data-base={url('cameo/')} hidden>
+  <article class="hx-sheet">
+    <header class="hx-head">
+      <div class="hx-stamp" aria-hidden="true">號外</div>
+      <div class="hx-meta">
+        <div class="hx-name">The Chris Daily <span>EXTRA</span></div>
+        <div class="hx-line"><span class="hx-date"></span><span class="hx-no"></span></div>
+      </div>
+    </header>
+    <h2 class="hx-title"></h2>
+    <p class="hx-sub"></p>
+    <figure class="hx-photo">
+      <div class="hx-pic"><img alt="" width="200" height="200" /></div>
+      <figcaption></figcaption>
+    </figure>
+    <p class="hx-body"></p>
+    <p class="hx-fine">本號外內容純屬虛構，如有雷同，大概就是記者本人。</p>
+    <div class="hx-btns">
+      <button type="button" class="hx-again">再印一份</button>
+      <button type="button" class="hx-close">收起號外</button>
+    </div>
+  </article>
+</div>
+
+<script>
+  type Extra = { h: string; s: string; img: string; cap: string; b: string };
+  // 標題都是站上和記者角色的玩笑，跟頁首「記者現況」、客串場景同一套角色
+  const EXTRAS: Extra[] = [
+    { h: '記者準時交稿　主編當場昏倒', s: '資深攝影拒絕相信，堅持要看原始檔', img: 'photog',
+      cap: '資深攝影逐字比對稿件，確認真的是記者本人寫的', b: '編輯部表示，這是創刊以來第一次在截稿前收到稿子，目前正在調查記者是否被掉包。' },
+    { h: '本報記者遭柯基追逐 3.2 公里　創個人最佳成績', s: '記者：「我本來只是想摸牠。」柯基拒絕受訪', img: 'corgi',
+      cap: '事發當時畫面，柯基全程保持微笑', b: '據目擊者表示，柯基在終點停下來喝水，記者則繼續跑了兩條街才發現後面沒有狗了。' },
+    { h: '記者咖啡終於沒沖苦　全辦公室起立鼓掌', s: '事後查證：是同事幫忙沖的', img: 'bitter',
+      cap: '記者聞到自己沖的咖啡，表情複雜', b: '記者對此表示「豆子、水溫、手法都是我選的，只有沖的人不是我」，編輯部決定不予追究。' },
+    { h: '記者尋找鑰匙 47 分鐘　最後在自己手上尋獲', s: '動員主編、資深攝影與一隻路過的貓', img: 'keys',
+      cap: '鑰匙尋獲當下，記者仍在找鑰匙', b: '搜索隊翻遍抽屜、外套口袋與沙發縫，最後由貓發現鑰匙一直在記者右手上。' },
+    { h: '還沒月底　記者錢包已宣告破產', s: '晚餐確定是白飯配開水，記者稱「這叫極簡」', img: 'broke',
+      cap: '記者的晚餐，攝影師說這張不用修圖', b: '財經版分析指出，主要支出為咖啡豆、書與「看起來很好吃的東西」，三者均無刪減計畫。' },
+    { h: '這場會議原可用一封信解決　與會者集體默認', s: '會議結論：下次再開一次會討論', img: 'meeting',
+      cap: '會議進行到第二小時，白板上仍是第一頁', b: '會後記者試圖寄信整理重點，主編表示「這封信我們開個會來看一下」。' },
+    { h: '記者宣布「明天開始運動」　本年度第 365 次', s: '本報已將此則列為年度重播新聞', img: 'sofa',
+      cap: '記者在沙發上規劃明天的運動菜單', b: '記者表示這次是認真的，運動鞋已經買好，就放在上次買的那雙旁邊。' },
+    { h: '實習記者老爺車時速突破 40 公里', s: '「後面的腳踏車超了我三次」記者說', img: 'car4',
+      cap: '老爺車全速前進中，背景沒有糊', b: '交通隊到場了解後表示沒有超速問題，倒是提醒記者「這條路的最低速限是多少」。' },
+    { h: '記者午睡超時兩小時　自稱在做「深度報導」', s: '主編：「深度是指睡得很深嗎？」', img: 'nap',
+      cap: '深度報導進行中，請勿打擾', b: '記者醒來後交出一份三行的筆記，其中兩行是夢到的晚餐。' },
+    { h: '記者排拉麵排到打烊　前面還有 23 人', s: '店家致贈明日優先號碼牌一張，號碼 24', img: 'ramen',
+      cap: '記者在隊伍中思考人生', b: '記者表示明天一定會更早來，目前正在研究要不要直接在店門口過夜。' },
+    { h: '主編懸賞尋找實習記者　線索請洽讀者服務專線', s: '最後目擊地點：咖啡店、拉麵店，或被狗追的路上', img: 'search',
+      cap: '主編沿街詢問「有沒有看到一個戴帽子的」', b: '讀者若在本報任何一頁看到記者經過，請勿驚慌，那只是記者在躲主編。' },
+    { h: '「這個應該很快」　記者三天前說', s: '進度目前仍是「快好了」，與三天前一致', img: 'desk',
+      cap: '記者盯著第三天的「快好了」', b: '記者表示問題已經找到了，只剩下「一個小地方」，這個小地方預計明天就會好，大概。' },
+    { h: '資深攝影一天狂拍 2,400 張　選出 1 張　還是糊的', s: '攝影：「糊的才有故事感。」', img: 'snap',
+      cap: '本張為當日唯一入選作品（已是最清楚的一張）', b: '編輯部已採購新的記憶卡，資深攝影則表示需要的其實是新的相機、新的鏡頭和新的腳架。' },
+    { h: '記者請假在家　回訊息速度比上班還快', s: '公司表示「那你乾脆回來好了」', img: 'vacay',
+      cap: '記者在海邊收發公文中', b: '記者的請假理由是「休息」，但據統計，休假當天已讀率高達百分之百。' },
+    { h: '讀者連點報頭七下　編輯部緊急加印號外', s: '主編：「誰教他的？」', img: 'redpen',
+      cap: '主編連夜改號外的稿，紅筆已用完兩支', b: '本報提醒，號外印量有限，但讀者多點幾次就會再印，請勿告訴其他讀者。' },
+    { h: '主編拒絕甜點　甜點當場落淚', s: '主編：「我只是看一下，沒有要吃。」', img: 'cake',
+      cap: '甜點最後的身影', b: '據了解，甜點在主編離開五分鐘後，被路過的實習記者接手處理，現場不留任何證據。' },
+    { h: '記者已讀不回創新高　手機宣布自己是擺設', s: '主編的訊息停在「在嗎？」已經兩天', img: 'unread',
+      cap: '主編站在旁邊等回覆，記者假裝在忙', b: '記者澄清不是不回，是「想好怎麼回再回」，目前仍在想。' },
+    { h: '記者堅持不開導航　開老爺車繞一圈回到原點', s: '記者：「我這是在熟悉路線。」', img: 'car',
+      cap: '記者第三次經過同一家便利商店', b: '記者表示這趟路程讓他對城市有了全新的認識，尤其是那個圓環。' },
+  ];
+
+  const box = document.getElementById('hx-extra')!;
+  const plate = document.querySelector<HTMLElement>('.nameplate');
+  const wrap = document.querySelector<HTMLElement>('.wrap');
+  const base = box.dataset.base!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NEED = 7;
+
+  // 最近看過的不要馬上又出現
+  const recentKey = 'extra-recent';
+  function pick(): Extra {
+    let recent: number[] = [];
+    try { recent = JSON.parse(localStorage.getItem(recentKey) || '[]'); } catch {}
+    const pool = EXTRAS.map((_, i) => i).filter((i) => !recent.includes(i));
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    recent = [...recent, i].slice(-Math.min(10, EXTRAS.length - 1));
+    try { localStorage.setItem(recentKey, JSON.stringify(recent)); } catch {}
+    return EXTRAS[i];
+  }
+  let printed = 0;
+  function fill() {
+    const e = pick();
+    printed++;
+    const d = new Date();
+    box.querySelector('.hx-date')!.textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日　${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 加印`;
+    box.querySelector('.hx-no')!.textContent = `今日第 ${printed} 號`;
+    // 標題在全形空白處斷行，窄螢幕才不會從字中間切開
+    const title = box.querySelector('.hx-title')!;
+    title.replaceChildren(...e.h.split('　').map((part) => {
+      const span = document.createElement('span');
+      span.textContent = part;
+      return span;
+    }));
+    box.querySelector('.hx-sub')!.textContent = e.s;
+    const img = box.querySelector<HTMLImageElement>('.hx-pic img')!;
+    img.src = `${base}${e.img}-1.webp`;
+    box.querySelector('figcaption')!.textContent = `${e.cap}（本報資深攝影／攝）`;
+    box.querySelector('.hx-body')!.textContent = `【本報訊】${e.b}`;
+  }
+
+  const P = 'perspective(1600px)';
+  let opened = false, busy = false, back: HTMLElement | null = null;
+  function origin() {
+    if (!wrap) return;
+    const top = wrap.getBoundingClientRect().top;
+    wrap.style.transformOrigin = `50% ${innerHeight / 2 - top}px`;
+  }
+  async function open() {
+    if (opened || busy) return;
+    busy = true; opened = true;
+    back = document.activeElement as HTMLElement | null;
+    fill();
+    const gc = (window as any).goatcounter;
+    if (gc?.count) gc.count({ path: 'extra-open', title: location.pathname, event: true });
+    if (!reduce && wrap) {
+      origin();
+      await wrap.animate([{ transform: `${P} rotateY(0)` }, { transform: `${P} rotateY(-90deg)` }],
+        { duration: 300, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished;
+    }
+    document.documentElement.classList.add('hx-on');
+    box.hidden = false;
+    box.scrollTop = 0;
+    const sheet = box.querySelector<HTMLElement>('.hx-sheet')!;
+    await sheet.animate(reduce
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ transform: `${P} rotateY(90deg)` }, { transform: `${P} rotateY(0)` }],
+      { duration: reduce ? 200 : 380, easing: 'cubic-bezier(.2,.6,.3,1.15)' }).finished;
+    box.querySelector<HTMLElement>('.hx-close')!.focus({ preventScroll: true });
+    busy = false;
+  }
+  async function close() {
+    if (!opened || busy) return;
+    busy = true;
+    const sheet = box.querySelector<HTMLElement>('.hx-sheet')!;
+    await sheet.animate(reduce
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ transform: `${P} rotateY(0)` }, { transform: `${P} rotateY(-90deg)` }],
+      { duration: reduce ? 160 : 260, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished;
+    box.hidden = true;
+    document.documentElement.classList.remove('hx-on');
+    if (!reduce && wrap) {
+      origin();
+      wrap.getAnimations().forEach((x) => x.cancel());
+      await wrap.animate([{ transform: `${P} rotateY(90deg)` }, { transform: `${P} rotateY(0)` }],
+        { duration: 340, easing: 'cubic-bezier(.2,.6,.3,1.1)' }).finished;
+      wrap.style.transformOrigin = '';
+    }
+    back?.focus?.({ preventScroll: true });
+    opened = false; busy = false;
+  }
+
+  async function again() {
+    if (busy) return;
+    busy = true;
+    const sheet = box.querySelector<HTMLElement>('.hx-sheet')!;
+    if (!reduce) await sheet.animate([{ transform: `${P} rotateY(0)` }, { transform: `${P} rotateY(-90deg)` }],
+      { duration: 200, easing: 'ease-in' }).finished;
+    fill();
+    box.scrollTop = 0;
+    await sheet.animate(reduce
+      ? [{ opacity: 0.3 }, { opacity: 1 }]
+      : [{ transform: `${P} rotateY(90deg)` }, { transform: `${P} rotateY(0)` }],
+      { duration: 280, easing: 'cubic-bezier(.2,.6,.3,1.15)' }).finished;
+    busy = false;
+  }
+
+  box.querySelector('.hx-close')!.addEventListener('click', close);
+  box.querySelector('.hx-again')!.addEventListener('click', again);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  addEventListener('keydown', (e) => {
+    if (!opened) return;
+    if (e.key === 'Escape') close();
+    // 焦點留在號外裡面
+    if (e.key === 'Tab') {
+      const btns = [...box.querySelectorAll<HTMLElement>('button')];
+      const i = btns.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+    }
+  });
+
+  // ===== 計算報頭連點 =====
+  if (plate) {
+    let count = 0, last = 0, timer = 0;
+    const link = plate.querySelector('a');
+    // 兩下之間超過這麼久就重新算。首頁報頭不是連結，可以放寬（手機手指點得比較慢）；內頁單點要等這麼久才換頁，所以短一點
+    const GAP = link ? 400 : 550;
+    plate.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      // 節日特效放在報頭上的小物（雪球等）自己處理，不算
+      if (t.closest('[role="button"], .snowball')) return;
+      const plain = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+      if (link && !plain) return; // 新分頁開啟之類的照原本行為
+      const now = performance.now();
+      count = now - last < GAP ? count + 1 : 1;
+      last = now;
+      clearTimeout(timer);
+      if (link) e.preventDefault();
+      if (count >= NEED) {
+        count = 0;
+        open();
+        return;
+      }
+      // 內頁：停下來沒再點，就照常回頭版
+      if (link) timer = window.setTimeout(() => { count = 0; location.href = link.href; }, GAP);
+    });
+    // 連點時不要選到字
+    plate.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
+  }
+</script>
+
+<style is:global>
+  .nameplate{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html.hx-on{overflow:hidden}
+  .hx{position:fixed;inset:0;z-index:60;overflow:auto;overscroll-behavior:contain;
+    background:rgba(29,26,22,.35);padding:clamp(10px,4vh,40px) 10px;display:flex;align-items:flex-start;justify-content:center}
+  [data-theme="dark"] .hx{background:rgba(0,0,0,.5)}
+  .hx-sheet{width:min(640px,100%);background:var(--paper);color:var(--ink);margin:auto;
+    background-image:radial-gradient(rgba(127,110,80,.12) 1px,transparent 1px);background-size:4px 4px;
+    padding:18px clamp(16px,4vw,34px) 20px;box-shadow:0 18px 50px rgba(0,0,0,.35);
+    border:1px solid var(--hair);backface-visibility:hidden}
+  .hx-head{display:flex;gap:14px;align-items:stretch;border-bottom:4px double var(--rule);padding-bottom:10px}
+  .hx-stamp{background:var(--red);color:#fff;font-weight:900;writing-mode:vertical-rl;letter-spacing:.15em;
+    font-size:clamp(34px,8vw,54px);line-height:1;padding:10px 8px;display:flex;align-items:center;justify-content:center;
+    transform:rotate(-2deg)}
+  [data-theme="dark"] .hx-stamp{color:#1c1a17}
+  .hx-meta{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .hx-name{font-family:"Playfair Display","Noto Serif TC",serif;font-weight:900;font-size:clamp(24px,5.6vw,40px);line-height:1.05}
+  .hx-name span{color:var(--red);font-size:.55em;letter-spacing:.2em;vertical-align:middle;margin-left:.3em}
+  .hx-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;color:var(--muted);
+    border-top:1px solid var(--rule);margin-top:8px;padding-top:4px}
+  .hx-title{font-weight:900;font-size:clamp(28px,6.6vw,44px);line-height:1.22;margin:16px 0 6px;letter-spacing:.01em}
+  .hx-title span{display:inline-block;margin-right:.6em}
+  .hx-title span:last-child{margin-right:0}
+  .hx-sub{font-weight:700;font-size:clamp(16px,3.6vw,19px);color:var(--red);margin:0 0 14px;
+    border-left:4px solid var(--red);padding-left:10px;line-height:1.5}
+  .hx-photo{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:14px;align-items:end}
+  .hx-pic{position:relative;border:1px solid var(--rule);background:#e4dccb;aspect-ratio:1;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .hx-pic img{width:92%;height:92%;object-fit:contain;object-position:bottom;filter:grayscale(1) contrast(1.15) sepia(.15)}
+  .hx-pic::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+    background-image:radial-gradient(rgba(0,0,0,.28) 1px,transparent 1.3px);background-size:3px 3px}
+  .hx-photo figcaption{font-size:14px;color:var(--muted);line-height:1.6}
+  .hx-body{margin:0 0 12px;font-size:16px;line-height:1.85;text-align:justify}
+  .hx-fine{font-size:12px;color:var(--muted);margin:0 0 14px;border-top:1px solid var(--hair);padding-top:8px}
+  .hx-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .hx-btns button{font:inherit;font-weight:700;padding:6px 16px;border:1px solid var(--rule);background:none;color:var(--ink);
+    cursor:pointer;border-radius:2px;touch-action:manipulation}
+  .hx-btns .hx-close{background:var(--ink);color:var(--paper)}
+  .hx-btns button:hover{border-color:var(--red);color:var(--red)}
+  .hx-btns .hx-close:hover{background:var(--red);color:#fff}
+  @media (max-width:480px){
+    .hx-photo{grid-template-columns:1fr}
+    .hx-pic{max-width:220px;margin:0 auto;width:100%}
+    .hx-photo figcaption{text-align:center}
+  }
+</style>
