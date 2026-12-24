@@ -1,5 +1,5 @@
 ---
-title: 何謂生？何謂死？
+title: 夜半隨筆
 description: 有些人活著，卻已經死了；有些人死了，卻永遠活著。生命的註解，或許是你希望被如何回憶。
 keywords:
   - 生死
@@ -14,6 +14,8 @@ status: active
 area: life
 publish: true
 ---
+
+何謂生？何謂死？
 
 讓子彈飛的台詞
 
