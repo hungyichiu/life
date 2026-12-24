@@ -65,16 +65,22 @@
       }
     } else if (fx === 'newyear') {
       onNameplate(newYearStamp);
-      if (!reduce) fireworks();
+      if (!reduce) newYearToys(fireworks());
     } else if (fx === 'lunar') {
       onNameplate(springCouplets);
-      if (!reduce) falling(drawPetal, { max: 26, area: 40000, speed: [22, 46], size: [5, 9] });
+      if (!reduce) {
+        const petals = falling(drawPetal, { max: 26, area: 40000, speed: [22, 46], size: [5, 9] });
+        lunarToys(petals.shed);
+      }
     } else if (fx === 'halloween') {
       onNameplate(spiderWeb);
-      if (!reduce) bats();
+      if (!reduce) halloweenToys(bats());
     } else {
       onNameplate(turkey);
-      if (!reduce) falling(drawLeaf, { max: 24, area: 42000, speed: [26, 52], size: [7, 12] });
+      if (!reduce) {
+        const leaves = falling(drawLeaf, { max: 24, area: 42000, speed: [26, 52], size: [7, 12] });
+        thanksgivingToys(leaves.shed);
+      }
     }
   }
 
@@ -272,6 +278,14 @@
     snowman: ['別碰我，我今天才剛上班。', '我是臨時工，一碰就散。', '這個需求太重，我扛不住……', '我只是來實習的雪人！', '等等，截稿日也是今天？'],
     snowmanBack: ['好了，拼回來了。', '沒事，我只是請了個短假。', '明天還要上班，先站好。'],
     snowball: ['咻——', '本報特派雪球出發！', '我去外面採訪一下。', '接住我！', '我會回來的。'],
+    popper: ['砰！新年快樂！', '今年的 KPI，明年再說。', '恭喜你撐過一整年！', '新的一年，需求少一點。', '倒數完記得存檔。'],
+    stamp: ['本報認證：明年會更好。', '蓋章了，不能反悔。', '新年新希望：準時下班。'],
+    hongbao: ['紅包裡是：準時下班券一張', '紅包裡是：免開會一次', '紅包裡是：咖啡續杯無限次', '紅包裡是：需求不再改', '紅包裡是：空的，記者先拿去吃拉麵了'],
+    doufang: ['春到了，福也到了。', '別轉我，我會頭暈。', '倒過來是「福到」，不是貼錯。'],
+    pumpkin: ['不給糖就搗蛋……給咖啡也行。', '嚇到了嗎？我只是加班到臉色發黃。', '蝙蝠是我養的，牠們不咬人。', '今晚加班的都是鬼。'],
+    spider: ['別看我，我在 debug。', '我是網路工程師。', '這張網是手刻的，沒用套件。'],
+    turkey: ['今天不行，我要請假！', '我先溜了，菜單上別寫我。', '感恩節快樂，我先走一步。'],
+    turkeyBack: ['風頭過了吧？', '我回來了，晚餐吃完了嗎？'],
   };
   const lineAt: Record<string, number> = {};
   function line(key: keyof typeof LINES) {
@@ -430,6 +444,139 @@
         setTimeout(() => b.classList.remove('gone'), 4500);
       });
     }
+  }
+
+  // 報頭左下角（日期線上）放一個小物，回傳那個元素
+  function onRule(cls: string, h: number, w: number, html: string, label: string) {
+    const head = document.getElementById('masthead');
+    const rule = head?.querySelector<HTMLElement>('.dateline');
+    if (!head || !rule) return null;
+    const el = document.createElement('div');
+    el.className = `fx-toy ${cls}`;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', label);
+    el.innerHTML = html;
+    head.appendChild(el);
+    const place = () => {
+      const k = innerWidth < 600 ? 0.72 : 1;
+      el.style.width = `${w * k}px`;
+      el.style.height = `${h * k}px`;
+      el.style.top = `${rule.offsetTop - h * k + 2}px`;
+      el.style.left = innerWidth < 600 ? '4px' : '3%';
+    };
+    place();
+    document.fonts?.ready.then(place);
+    addEventListener('resize', place);
+    return el;
+  }
+  // 報頭上的小物會在字型載入、視窗改大小時重畫，所以用委派：監聽 document，看點到的是不是那個小物
+  function delegate(sel: string, fn: (el: HTMLElement) => void, hover = false) {
+    document.addEventListener('pointerdown', (e) => {
+      const el = (e.target as Element).closest?.<HTMLElement>(sel);
+      if (el) fn(el);
+    });
+    if (hover) document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = (e.target as Element).closest?.<HTMLElement>(sel);
+      if (el && !el.contains(e.relatedTarget as Node)) fn(el);
+    });
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest?.(sel)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+  function cooldown(ms: number) {
+    let t = 0;
+    return () => { const n = performance.now(); if (n - t < ms) return false; t = n; return true; };
+  }
+
+  // 跨年：拉炮一拉噴紙花，印章再蓋一次
+  function newYearToys(fw: { confetti: (x: number, y: number) => void; launch: (x: number) => void }) {
+    const pop = onRule('popper', 56, 40, `<svg viewBox="0 0 40 56"><g class="pp-body"><path d="M6 54 L20 16 L34 54Z" fill="#c8102e"/><path d="M11 40 L29 40 M14 31 L26 31 M8 49 L32 49" stroke="#f4c430" stroke-width="3"/></g><path class="pp-string" d="M20 54 Q22 58 18 60" stroke="#6b6255" stroke-width="1.4" fill="none"/></svg>`, '拉炮（按一下）');
+    if (pop) {
+      const ok = cooldown(700);
+      tap(pop, () => {
+        if (!ok()) return;
+        const r = pop.getBoundingClientRect();
+        fw.confetti(r.left + r.width / 2, r.top + r.height * 0.3);
+        pop.animate([{ scale: '1 1' }, { scale: '1.15 .8' }, { scale: '1 1' }], { duration: 300, easing: 'ease-out' });
+        say(r, line('popper'));
+        if (Math.random() < 0.5) setTimeout(() => fw.launch(r.left + r.width / 2 + 120 + Math.random() * 300), 300);
+      });
+    }
+    const okStamp = cooldown(900);
+    delegate('.ny-stamp', (stamp) => {
+      if (!okStamp()) return;
+      stamp.style.animation = 'none';
+      void stamp.offsetWidth;
+      stamp.style.animation = '';
+      say(stamp.getBoundingClientRect(), line('stamp'));
+    });
+  }
+
+  // 農曆年：點紅包看裡面是什麼，斗方點了會轉一圈
+  function lunarToys(shed: Shed) {
+    const hb = onRule('hongbao', 50, 36, `<svg viewBox="0 0 36 50"><rect x="2" y="4" width="32" height="44" rx="3" fill="#c8102e"/><path class="hb-flap" d="M2 7 Q18 22 34 7 L34 4 Q34 4 31 4 L5 4 Q2 4 2 7Z" fill="#a50d26"/><circle cx="18" cy="16" r="5.5" fill="#e9b949"/><text x="18" y="37" text-anchor="middle" font-size="12" font-weight="900" fill="#e9b949" font-family="Noto Serif TC,serif">福</text></svg>`, '紅包（按一下打開）');
+    if (hb) {
+      const ok = cooldown(1500);
+      tap(hb, () => {
+        if (!ok()) return;
+        const r = hb.getBoundingClientRect();
+        hb.classList.add('open');
+        hb.animate([{ rotate: '0deg' }, { rotate: '-8deg' }, { rotate: '6deg' }, { rotate: '0deg' }], { duration: 400 });
+        shed(r.left, r.right, r.top, 10);
+        say(r, line('hongbao'), 2600);
+        setTimeout(() => hb.classList.remove('open'), 1400);
+      }, true);
+    }
+    const okDf = cooldown(1000);
+    delegate('.doufang', (d) => {
+      if (!okDf()) return;
+      d.querySelector('span')!.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 700, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+      say(d.getBoundingClientRect(), line('doufang'));
+    });
+  }
+
+  // 萬聖節：南瓜燈點了亮起來、放出一群蝙蝠；蜘蛛被點到會一溜煙爬上去
+  function halloweenToys(bt: { swarm: (x: number, y: number) => void }) {
+    const pk = onRule('pumpkin', 46, 52, `<svg viewBox="0 0 52 46"><path d="M24 8 Q26 0 32 2" stroke="#4a6b2b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="15" cy="27" rx="12" ry="17" fill="#d9661f"/><ellipse cx="37" cy="27" rx="12" ry="17" fill="#d9661f"/><ellipse cx="26" cy="27" rx="13" ry="18" fill="#e8742a"/><g class="pk-face" fill="#3b2410"><path d="M15 22 L21 22 L18 16Z"/><path d="M31 22 L37 22 L34 16Z"/><path d="M14 30 Q26 42 38 30 L34 32 L31 30 L28 33 L24 30 L21 33 L18 30Z"/></g></svg>`, '南瓜燈（按一下）');
+    if (pk) {
+      const ok = cooldown(1500);
+      tap(pk, () => {
+        if (!ok()) return;
+        const r = pk.getBoundingClientRect();
+        pk.classList.add('lit');
+        bt.swarm(r.left + r.width / 2, r.top + r.height / 3);
+        say(r, line('pumpkin'));
+        setTimeout(() => pk.classList.remove('lit'), 2500);
+      }, true);
+    }
+    const okSp = cooldown(2500);
+    delegate('.spider', (sp) => {
+      if (!okSp()) return;
+      say(sp.querySelector('svg')!.getBoundingClientRect(), line('spider'));
+      sp.classList.add('flee');
+      setTimeout(() => sp.classList.remove('flee'), 2200);
+    }, true);
+  }
+
+  // 感恩節：火雞被碰到就跑掉，過一會兒偷偷回來
+  function thanksgivingToys(shed: Shed) {
+    let away = false;
+    delegate('.turkey', async (t) => {
+      if (away) return;
+      away = true;
+      const r = t.getBoundingClientRect();
+      say(r, line('turkey'));
+      shed(r.left, r.right, r.bottom - 6, 8);
+      const dist = innerWidth - r.left + 60;
+      await t.animate([{ translate: '0 0' }, { translate: `${dist * 0.1}px -14px`, offset: 0.1 }, { translate: `${dist}px 0` }],
+        { duration: 1400, easing: 'ease-in', fill: 'forwards' }).finished;
+      await new Promise((ok) => setTimeout(ok, 4000));
+      await t.animate([{ translate: `-${r.left + r.width + 40}px 0` }, { translate: '0 0' }],
+        { duration: 1600, easing: 'ease-out', fill: 'forwards' }).finished;
+      say(t.getBoundingClientRect(), line('turkeyBack'), 1800);
+      away = false;
+    }, true);
   }
 
   // 摸到（滑鼠滑過）或點一下報頭，積雪抖一抖、掉一些雪下來，變薄；之後慢慢積回來
@@ -594,6 +741,16 @@
         return b.x > -120 && b.x < W + 120;
       });
     }, () => { list = []; });
+    return {
+      // 南瓜被點到：一群蝙蝠從那裡飛出去
+      swarm(x: number, y: number) {
+        for (let i = 0; i < 5; i++) {
+          const dir = i % 2 ? 1 : -1;
+          list.push({ x: x + (Math.random() - 0.5) * 20, y: y - i * 14, vx: dir * (160 + Math.random() * 120),
+            ph: Math.random() * 6, s: 8 + Math.random() * 5, bob: Math.random() * 6 });
+        }
+      },
+    };
   }
 
   // 煙火：每隔幾秒在畫面上半部炸一朵，不要太吵
@@ -646,6 +803,22 @@
         ctx.fill();
       }
     }, () => { ps = []; });
+    return {
+      // 拉炮：從 (x,y) 往上噴一把彩色紙花
+      confetti(x: number, y: number) {
+        const colors = document.documentElement.dataset.theme === 'dark' ? night : day;
+        for (let i = 0; i < 60; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4, v = 250 + Math.random() * 330;
+          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 1.4 + Math.random() * 0.9,
+            color: colors[Math.floor(Math.random() * colors.length)] });
+        }
+      },
+      launch(x: number) {
+        const H = innerHeight;
+        const dark = document.documentElement.dataset.theme === 'dark';
+        ps.push({ x, y: H, vx: 0, vy: -H * 0.9, life: 0, max: 9, color: dark ? '#fff3c4' : '#b07a1a', trail: true, ty: H * 0.18 });
+      },
+    };
   }
 </script>
 
@@ -675,6 +848,18 @@
     border:1.5px solid var(--ink);padding:5px 10px;box-shadow:2px 2px 0 var(--hair)}
   .fx-say::after{content:"";position:absolute;left:var(--tail);bottom:-9px;border:solid transparent;
     border-top-color:var(--ink);border-width:8px 5px 0}
+  .fx-toy{position:absolute;z-index:3;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+  .fx-toy svg{display:block;width:100%;height:100%;overflow:visible}
+  .ny-stamp,.doufang,.spider,.turkey{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+  .popper{transform-origin:50% 100%;rotate:-14deg}
+  .hongbao{transform-origin:50% 0}
+  .hongbao .hb-flap{transform-origin:50% 8%;transition:transform .3s}
+  .hongbao.open .hb-flap{transform:scaleY(-1)}
+  .pumpkin .pk-face{transition:fill .3s}
+  .pumpkin.lit .pk-face{fill:#ffe27a;filter:drop-shadow(0 0 4px #ffcf40)}
+  .pumpkin.lit{filter:drop-shadow(0 0 10px rgba(255,180,40,.8))}
+  .spider.flee{animation:spider-flee 2.2s ease-in-out both}
+  @keyframes spider-flee{0%{transform:translateY(0)}20%,75%{transform:translateY(calc(var(--drop) * -1.05))}100%{transform:translateY(0)}}
   .ny-stamp{position:absolute;width:var(--s);height:var(--s);display:flex;flex-direction:column;
     align-items:center;justify-content:center;border:3px double #b3261e;border-radius:50%;color:#b3261e;
     background:rgba(255,250,240,.35);transform:rotate(12deg);font-family:"Noto Serif TC",serif;line-height:1;
