@@ -1,0 +1,519 @@
+---
+// 節日特效：依讀者瀏覽器的台灣日期自動切換，過了就消失，每年自動重來。
+//   聖誕   12/24–12/25：飄雪＋報頭積雪
+//   跨年   12/31–1/1  ：煙火＋報頭「賀 新年」印章
+//   農曆年 除夕–初五  ：飄梅花＋報頭春聯斗方（日期查 LUNAR 表，過了 2030 要補）
+//   萬聖節 10/30–10/31：蝙蝠飛過＋報頭蜘蛛網、垂下一隻蜘蛛
+//   感恩節 11 月第四個星期四和隔天：飄楓葉＋報頭旁一隻火雞
+// 預覽：網址加 ?fx=christmas / newyear / lunar / halloween / thanksgiving 強制開某一種，?fx=off 關掉；舊的 ?snow=1 也還能用。
+---
+<script>
+  type Fx = 'christmas' | 'newyear' | 'lunar' | 'halloween' | 'thanksgiving';
+  const ALL: Fx[] = ['christmas', 'newyear', 'lunar', 'halloween', 'thanksgiving'];
+
+  // 農曆初一（國曆）。除夕是前一天。
+  const LUNAR: Record<number, string> = { 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
+
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)!.value;
+  const year = Number(get('year'));
+  const md = `${get('month')}-${get('day')}`;
+  const today = Date.UTC(year, Number(get('month')) - 1, Number(get('day')));
+
+  function lunarOn(): boolean {
+    const d = LUNAR[year];
+    if (!d) return false;
+    const [m, dd] = d.split('-').map(Number);
+    const diff = (today - Date.UTC(year, m - 1, dd)) / 864e5;
+    return diff >= -1 && diff <= 4; // 除夕到初五
+  }
+
+  // 感恩節：11 月第四個星期四，連隔天週五
+  function thanksgivingOn(): boolean {
+    const wd = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+    const thu = 1 + ((4 - wd + 7) % 7) + 21;
+    const diff = (today - Date.UTC(year, 10, thu)) / 864e5;
+    return diff === 0 || diff === 1;
+  }
+
+  function pick(): Fx | null {
+    const qs = new URLSearchParams(location.search);
+    const fx = qs.get('fx');
+    if (fx === 'off' || qs.get('snow') === '0') return null;
+    if (ALL.includes(fx as Fx)) return fx as Fx;
+    if (qs.get('snow') === '1') return 'christmas';
+    if (md === '12-24' || md === '12-25') return 'christmas';
+    if (md === '12-31' || md === '01-01') return 'newyear';
+    if (lunarOn()) return 'lunar';
+    if (md === '10-30' || md === '10-31') return 'halloween';
+    if (thanksgivingOn()) return 'thanksgiving';
+    return null;
+  }
+
+  const fx = pick();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fx) {
+    document.documentElement.dataset.holiday = fx;
+    if (fx === 'christmas') {
+      onNameplate(snowCap);
+      if (!reduce) {
+        const snow = falling(drawFlake, { max: 90, area: 14000, speed: [18, 50], size: [1, 3.6] });
+        shakeCap(snow.shed);
+      }
+    } else if (fx === 'newyear') {
+      onNameplate(newYearStamp);
+      if (!reduce) fireworks();
+    } else if (fx === 'lunar') {
+      onNameplate(springCouplets);
+      if (!reduce) falling(drawPetal, { max: 26, area: 40000, speed: [22, 46], size: [5, 9] });
+    } else if (fx === 'halloween') {
+      onNameplate(spiderWeb);
+      if (!reduce) bats();
+    } else {
+      onNameplate(turkey);
+      if (!reduce) falling(drawLeaf, { max: 24, area: 42000, speed: [26, 52], size: [7, 12] });
+    }
+  }
+
+  // ===== 報頭：找到報名文字的位置，交給各節日去畫 =====
+  type Box = { plate: HTMLElement; left: number; top: number; width: number; height: number; fs: number };
+  function onNameplate(paint: (b: Box, layer: HTMLElement | SVGSVGElement) => void) {
+    const plate = document.querySelector<HTMLElement>('.nameplate');
+    if (!plate) return;
+    const walker = document.createTreeWalker(plate, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.textContent!.trim() && !n.parentElement!.closest('small') ? 1 : 2),
+    });
+    const text = walker.nextNode();
+    if (!text) return;
+    const layer = paint === snowCap
+      ? document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      : document.createElement('div');
+    layer.setAttribute('class', `fx-plate fx-${fx}`);
+    layer.setAttribute('aria-hidden', 'true');
+    plate.appendChild(layer);
+    const draw = () => {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const r = range.getBoundingClientRect();
+      const p = plate.getBoundingClientRect();
+      if (!r.width) return;
+      paint({ plate, left: r.left - p.left, top: r.top - p.top, width: r.width, height: r.height,
+        fs: parseFloat(getComputedStyle(plate).fontSize) }, layer as HTMLElement);
+    };
+    draw();
+    document.fonts?.ready.then(draw);
+    addEventListener('resize', draw);
+  }
+
+  function seeded(s: number) { return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+
+  // 聖誕：一團雪蓋在報名上半部
+  function snowCap(b: Box, cap: HTMLElement | SVGSVGElement) {
+    const { fs } = b;
+    const rnd = seeded(7);
+    const pad = fs * 0.1;
+    const w = b.width + pad * 2;
+    const h = fs * 0.62;
+    const d: string[] = [];
+    const lumps = Math.max(3, Math.round(w / (fs * 0.9)));
+    const seg = (w * 0.92) / lumps;
+    const dip = () => h * (0.2 + rnd() * 0.06);
+    let y0 = dip();
+    d.push(`M0 ${h * 0.6}`, `C0 ${y0} ${w * 0.02} ${y0} ${w * 0.04} ${y0}`);
+    for (let i = 0; i < lumps; i++) {
+      const x0 = w * 0.04 + seg * i, x1 = x0 + seg;
+      const peak = h * (0.02 + rnd() * 0.1), y1 = dip();
+      d.push(`C${x0 + seg * 0.08} ${peak} ${x1 - seg * 0.08} ${peak} ${x1} ${y1}`);
+      y0 = y1;
+    }
+    d.push(`C${w * 0.98} ${y0} ${w} ${y0} ${w} ${h * 0.6}`);
+    const drips = Math.max(5, Math.round(w / (fs * 0.5)));
+    const ds = w / drips;
+    for (let i = drips; i > 0; i--) {
+      const x1 = ds * (i - 1), xm = ds * (i - 0.5);
+      const y = h * (rnd() < 0.25 ? 0.92 + rnd() * 0.08 : 0.66 + rnd() * 0.1);
+      d.push(`Q${xm + ds / 2} ${y} ${xm} ${y} Q${xm - ds / 2} ${y} ${x1} ${h * (0.58 + rnd() * 0.05)}`);
+    }
+    d.push('Z');
+    cap.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    cap.setAttribute('width', String(w));
+    cap.setAttribute('height', String(h));
+    (cap as HTMLElement).style.left = `${b.left - pad}px`;
+    (cap as HTMLElement).style.top = `${b.top + fs * 0.02}px`;
+    cap.innerHTML = `<defs><linearGradient id="snowShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fdfdfb"/><stop offset="1" stop-color="#e6ebf0"/></linearGradient></defs><path d="${d.join(' ')}" fill="url(#snowShade)"/>`;
+  }
+
+  // 跨年：報名右上角蓋一枚紅色「賀 新年」印章
+  function newYearStamp(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const y = Number(md.startsWith('12') ? year + 1 : year);
+    box.innerHTML = `<span class="ny-stamp"><b>賀</b><i>${y}</i><em>新年快樂</em></span>`;
+    const size = Math.max(46, b.fs * 0.78);
+    const room = b.plate.clientWidth - (b.left + b.width);
+    box.style.left = `${b.left + b.width - size * (room > size * 0.7 ? 0.35 : 0.95)}px`;
+    box.style.top = `${b.top - size * (room > size * 0.7 ? 0.12 : 0.55)}px`;
+    box.style.setProperty('--s', `${size}px`);
+  }
+
+  // 農曆年：報名兩側各貼一張斗方「春」「福」
+  function springCouplets(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    // 報名兩側放得下就貼在兩側，手機放不下就貼在報名上方兩角
+    const side = b.left > b.fs * 0.75;
+    const size = side ? Math.max(30, b.fs * 0.5) : Math.max(24, b.fs * 0.42);
+    const l = side ? -size * 1.25 : size * 0.1, r = side ? b.width + size * 0.25 : b.width - size * 1.1;
+    box.innerHTML = `<span class="doufang" style="left:${l}px"><span>春</span></span><span class="doufang" style="left:${r}px"><span>福</span></span>`;
+    box.style.left = `${b.left}px`;
+    box.style.top = side ? `${b.top + b.height / 2 - size * 0.62}px` : `${b.top - size * 0.75}px`;
+    box.style.setProperty('--s', `${size}px`);
+  }
+
+  // ===== 全頁畫布：不擋點擊，分頁切走時暫停 =====
+  function canvasLayer(tick: (ctx: CanvasRenderingContext2D, dt: number, W: number, H: number) => void, onResize: (W: number, H: number) => void) {
+    const c = document.createElement('canvas');
+    c.className = 'fx-canvas';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d')!;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let W = 0, H = 0;
+    const resize = () => {
+      W = innerWidth; H = innerHeight;
+      c.width = W * dpr; c.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      onResize(W, H);
+    };
+    resize();
+    addEventListener('resize', resize);
+    let last = performance.now(), raf = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      tick(ctx, dt, W, H);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    });
+  }
+
+  type Bit = { x: number; y: number; r: number; vy: number; sway: number; ph: number; rot: number; spin: number; hue: number };
+  type FallOpt = { max: number; area: number; speed: [number, number]; size: [number, number] };
+  // 滑鼠或手指的位置：飄落物經過附近會被撥開（只讀位置，不攔點擊和捲動）
+  const ptr = { x: -1e4, y: -1e4 };
+  const track = (x: number, y: number) => { ptr.x = x; ptr.y = y; };
+  addEventListener('pointermove', (e) => track(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', (e) => track(e.clientX, e.clientY), { passive: true });
+  addEventListener('touchmove', (e) => track(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => track(-1e4, -1e4));
+  addEventListener('touchend', () => setTimeout(() => track(-1e4, -1e4), 300), { passive: true });
+
+  function falling(draw: (ctx: CanvasRenderingContext2D, b: Bit, x: number) => void, o: FallOpt) {
+    let bits: Bit[] = [];
+    // 從報頭抖下來的雪：有初速、受重力，掉出畫面就不見
+    type Bit2 = { x: number; y: number; vx: number; vy: number; r: number };
+    let shedBits: Bit2[] = [];
+    let W = 0, H = 0;
+    const R = 90;
+    const make = (y?: number): Bit => ({
+      x: Math.random() * W, y: y ?? Math.random() * H, r: o.size[0] + Math.random() * (o.size[1] - o.size[0]),
+      vy: o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]), sway: 8 + Math.random() * 18, ph: Math.random() * 6.28,
+      rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 2, hue: Math.random(),
+    });
+    canvasLayer((ctx, dt) => {
+      for (const b of bits) {
+        b.y += b.vy * dt;
+        b.ph += dt * 1.2;
+        b.rot += b.spin * dt;
+        const x = b.x + Math.sin(b.ph) * b.sway;
+        const dx = x - ptr.x, dy = b.y - ptr.y, d = Math.hypot(dx, dy);
+        if (d < R && d > 0.1) {
+          const f = (1 - d / R) * 700 * dt;
+          b.x += (dx / d) * f;
+          b.y += (dy / d) * f * 0.5;
+          b.spin += (dx > 0 ? 1 : -1) * f * 0.05;
+        }
+        b.spin *= 1 - 0.5 * dt;
+        if (b.x < -20) b.x += W + 40; else if (b.x > W + 20) b.x -= W + 40;
+        if (b.y > H + 12) Object.assign(b, make(-12));
+        draw(ctx, b, b.x + Math.sin(b.ph) * b.sway);
+      }
+      if (shedBits.length) {
+        shedBits = shedBits.filter((p) => {
+          p.vy += 420 * dt; p.vx *= 1 - 0.8 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          draw(ctx, { x: p.x, y: p.y, r: p.r, vy: 0, sway: 0, ph: 0, rot: 0, spin: 0, hue: 0 }, p.x);
+          return p.y < H + 10;
+        });
+      }
+    }, (w, h) => {
+      W = w; H = h;
+      bits = Array.from({ length: Math.round(Math.min(o.max, (W * H) / o.area)) }, () => make());
+    });
+    return {
+      shed(x0: number, x1: number, y: number, n: number) {
+        for (let i = 0; i < n; i++) {
+          shedBits.push({ x: x0 + Math.random() * (x1 - x0), y: y + Math.random() * 8, vx: (Math.random() - 0.5) * 90,
+            vy: -40 + Math.random() * 90, r: 1.4 + Math.random() * 2.6 });
+        }
+      },
+    };
+  }
+
+  // 摸到（滑鼠滑過）或點一下報頭，積雪抖一抖、掉一些雪下來，變薄；之後慢慢積回來
+  function shakeCap(shed: (x0: number, x1: number, y: number, n: number) => void) {
+    const plate = document.querySelector<HTMLElement>('.nameplate');
+    const cap = plate?.querySelector<SVGSVGElement>('.fx-christmas');
+    if (!plate || !cap) return;
+    let k = 1, last = 0;
+    const set = () => { cap.style.scale = `1 ${k.toFixed(3)}`; };
+    const shake = () => {
+      const now = performance.now();
+      if (now - last < 900) return;
+      last = now;
+      const r = cap.getBoundingClientRect();
+      shed(r.left + r.width * 0.03, r.right - r.width * 0.03, r.bottom - r.height * 0.3, Math.round(18 + (r.width / 30) * k));
+      k = Math.max(0.35, k * 0.8);
+      set();
+      cap.animate([{ rotate: '0deg' }, { rotate: '-1.4deg' }, { rotate: '1.1deg' }, { rotate: '-.6deg' }, { rotate: '0deg' }],
+        { duration: 450, easing: 'ease-out' });
+    };
+    plate.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') shake(); });
+    plate.addEventListener('click', shake);
+    setInterval(() => { if (k < 1 && !document.hidden) { k = Math.min(1, k + 0.015); set(); } }, 1000);
+  }
+
+  function drawFlake(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(60,50,35,.35)';
+    ctx.shadowBlur = 2;
+    ctx.globalAlpha = 0.55 + b.r / 8;
+    ctx.beginPath();
+    ctx.arc(x, b.y, b.r, 0, 6.283);
+    ctx.fill();
+  }
+
+  // 梅花：五片圓瓣，粉紅到桃紅
+  function drawPetal(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.rotate(b.rot);
+    ctx.globalAlpha = 0.85;
+    ctx.shadowColor = 'rgba(80,20,20,.25)';
+    ctx.shadowBlur = 2;
+    ctx.fillStyle = b.hue < 0.5 ? '#f6a5b8' : '#e8546f';
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * 6.283;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * b.r * 0.55, Math.sin(a) * b.r * 0.55, b.r * 0.5, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#f7d26a';
+    ctx.beginPath();
+    ctx.arc(0, 0, b.r * 0.22, 0, 6.283);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 萬聖節：報名左上角一張蜘蛛網，右邊垂一隻蜘蛛上上下下
+  function spiderWeb(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const s = Math.max(40, b.fs * 0.9);
+    const rays = [0, 22.5, 45, 67.5, 90].map((a) => {
+      const r = (a * Math.PI) / 180;
+      return `M0 0L${(Math.cos(r) * s).toFixed(1)} ${(Math.sin(r) * s).toFixed(1)}`;
+    }).join('');
+    const rings = [0.3, 0.52, 0.74, 0.95].map((k) => {
+      const pts = [0, 22.5, 45, 67.5, 90].map((a) => {
+        const r = (a * Math.PI) / 180;
+        return [Math.cos(r) * s * k, Math.sin(r) * s * k];
+      });
+      return pts.map((p, i) => (i ? `Q${(((pts[i - 1][0] + p[0]) / 2) * 0.86).toFixed(1)} ${(((pts[i - 1][1] + p[1]) / 2) * 0.86).toFixed(1)} ` : 'M') + `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
+    }).join('');
+    const drop = b.fs * 0.9;
+    // 蜘蛛垂在報名右邊外面，放不下（手機）就垂在報名後半段上方，短一點
+    const room = b.plate.clientWidth - (b.left + b.width);
+    const sx = room > b.fs * 0.45 ? b.width + b.fs * 0.2 : b.width * 0.9;
+    const sd = room > b.fs * 0.45 ? drop : b.fs * 0.35;
+    box.innerHTML = `<svg class="web" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><path d="${rays}${rings}" fill="none"/></svg>`
+      + `<span class="spider" style="left:${sx + s * 0.18}px;top:${s * 0.12 - b.fs * 0.3}px;--drop:${sd}px"><i></i><svg viewBox="-12 -10 24 22" width="${Math.max(18, b.fs * 0.3)}"><g class="legs"><path d="M-4-2-10-7M-4 0-11-1M-4 2-10 6M-3 3-8 10M4-2 10-7M4 0 11-1M4 2 10 6M3 3 8 10"/></g><ellipse cx="0" cy="1" rx="4.5" ry="5.5"/><circle cx="0" cy="-5" r="3"/></svg></span>`;
+    box.style.left = `${b.left - s * 0.18}px`;
+    box.style.top = `${b.top - s * 0.12}px`;
+  }
+
+  // 感恩節：報名右邊一隻火雞，偶爾點頭
+  function turkey(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(30, b.fs * 0.55);
+    const room = b.plate.clientWidth - (b.left + b.width);
+    const side = room > size * 1.1;
+    box.innerHTML = `<span class="turkey" style="font-size:${size}px">🦃</span>`;
+    box.style.left = `${b.left + b.width + (side ? size * 0.1 : -size * 0.9)}px`;
+    box.style.top = `${b.top + (side ? b.height - size * 1.25 : -size * 0.75)}px`;
+  }
+
+  // 楓葉：簡化的五角楓，橘紅棕三色
+  function drawLeaf(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.rotate(b.rot);
+    ctx.scale(Math.cos(b.ph * 1.3) * 0.4 + 0.8, 1);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = b.hue < 0.4 ? '#d2551e' : b.hue < 0.75 ? '#b8321f' : '#9a6325';
+    const r = b.r;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+      const k = i % 2 ? 0.42 : i === 4 || i === 6 ? 0.75 : 1;
+      ctx.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.3);
+    ctx.lineTo(0, r * 1.15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 蝙蝠：每隔幾秒一兩隻從畫面一邊拍著翅膀飛到另一邊
+  function bats() {
+    type Bat = { x: number; y: number; vx: number; ph: number; s: number; bob: number };
+    let list: Bat[] = [];
+    let wait = 0.8;
+    canvasLayer((ctx, dt, W, H) => {
+      wait -= dt;
+      if (wait <= 0) {
+        wait = 3.5 + Math.random() * 4;
+        const n = Math.random() < 0.35 ? 2 : 1;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const y = H * (0.1 + Math.random() * 0.45);
+        for (let i = 0; i < n; i++) {
+          list.push({ x: dir > 0 ? -40 - i * 50 : W + 40 + i * 50, y: y + i * 26, vx: dir * (120 + Math.random() * 60),
+            ph: Math.random() * 6, s: 9 + Math.random() * 6, bob: Math.random() * 6 });
+        }
+      }
+      ctx.fillStyle = document.documentElement.dataset.theme === 'dark' ? '#d8cdb8' : '#2a2420';
+      list = list.filter((b) => {
+        b.x += b.vx * dt; b.ph += dt * 14; b.bob += dt * 2.2;
+        const y = b.y + Math.sin(b.bob) * 12;
+        const flap = Math.sin(b.ph) * 0.8;
+        const s = b.s;
+        ctx.save();
+        ctx.translate(b.x, y);
+        ctx.scale(Math.sign(b.vx), 1);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (const side of [1, -1]) {
+          ctx.moveTo(0, -s * 0.15);
+          ctx.quadraticCurveTo(side * s * 0.6, -s * (0.5 + flap * 0.6), side * s * 1.5, -s * flap * 0.7);
+          ctx.quadraticCurveTo(side * s * 1.1, s * 0.05, side * s * 0.95, s * 0.25);
+          ctx.quadraticCurveTo(side * s * 0.7, s * 0.05, side * s * 0.45, s * 0.3);
+          ctx.quadraticCurveTo(side * s * 0.25, s * 0.1, 0, s * 0.25);
+        }
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 0.22, s * 0.32, 0, 0, 6.283);
+        ctx.fill();
+        ctx.restore();
+        return b.x > -120 && b.x < W + 120;
+      });
+    }, () => { list = []; });
+  }
+
+  // 煙火：每隔幾秒在畫面上半部炸一朵，不要太吵
+  function fireworks() {
+    type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; trail?: boolean; ty?: number };
+    // 夜間版用亮色，日間版米色紙要深一點才看得到
+    const night = ['#f4c430', '#ff6b5e', '#fff3c4', '#ffb347', '#e8546f'];
+    const day = ['#c8102e', '#d98e04', '#e8546f', '#2a6f97', '#7b2d8e'];
+    let ps: P[] = [];
+    let wait = 0.6;
+    canvasLayer((ctx, dt, W, H) => {
+      wait -= dt;
+      if (wait <= 0) {
+        wait = 1.6 + Math.random() * 2.4;
+        const x = W * (0.12 + Math.random() * 0.76);
+        const dark = document.documentElement.dataset.theme === 'dark';
+        ps.push({ x, y: H, vx: (Math.random() - 0.5) * 30, vy: -H * 0.9, life: 0, max: 9, color: dark ? '#fff3c4' : '#b07a1a', trail: true,
+          ty: H * (0.12 + Math.random() * 0.3) });
+      }
+      const next: P[] = [];
+      for (const p of ps) {
+        p.life += dt;
+        if (p.trail) {
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.y <= p.ty!) {
+            const colors = document.documentElement.dataset.theme === 'dark' ? night : day;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const n = 46 + Math.floor(Math.random() * 20);
+            const sp = 130 + Math.random() * 90;
+            for (let i = 0; i < n; i++) {
+              const a = (i / n) * 6.283, v = sp * (0.6 + Math.random() * 0.4);
+              next.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 1.3 + Math.random() * 0.6, color });
+            }
+            continue;
+          }
+        } else {
+          p.vx *= 1 - 1.6 * dt; p.vy = p.vy * (1 - 1.6 * dt) + 60 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.life >= p.max) continue;
+        }
+        next.push(p);
+      }
+      ps = next;
+      for (const p of ps) {
+        const a = p.trail ? 0.9 : Math.max(0, 1 - p.life / p.max);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.trail ? 2 : 2.1, 0, 6.283);
+        ctx.fill();
+      }
+    }, () => { ps = []; });
+  }
+</script>
+
+<style is:global>
+  .fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35}
+  .fx-plate{position:absolute;pointer-events:none;z-index:3;overflow:visible}
+  .fx-christmas{filter:drop-shadow(0 2px 2px rgba(60,50,35,.28));transform-origin:50% 20%;transition:scale .35s ease-out}
+
+  .ny-stamp{position:absolute;width:var(--s);height:var(--s);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:3px double #b3261e;border-radius:50%;color:#b3261e;
+    background:rgba(255,250,240,.35);transform:rotate(12deg);font-family:"Noto Serif TC",serif;line-height:1;
+    animation:ny-thump .5s cubic-bezier(.3,1.6,.5,1) both .4s}
+  .ny-stamp b{font-size:calc(var(--s)*.36);font-weight:900}
+  .ny-stamp i{font-style:normal;font-family:"Playfair Display",serif;font-size:calc(var(--s)*.2);margin-top:2px}
+  .ny-stamp em{font-style:normal;font-size:calc(var(--s)*.12);letter-spacing:.1em;margin-top:2px;font-weight:700}
+  [data-theme="dark"] .ny-stamp{color:#ff6b5e;border-color:#ff6b5e;background:rgba(0,0,0,.2)}
+  @keyframes ny-thump{from{transform:rotate(12deg) scale(1.8);opacity:0}to{transform:rotate(12deg) scale(1);opacity:1}}
+
+  .doufang{position:absolute;top:0;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;
+    background:#c8102e;color:#1d1a16;font-family:"Noto Serif TC",serif;font-weight:900;font-size:calc(var(--s)*.62);
+    line-height:1;transform:rotate(45deg);box-shadow:0 2px 4px rgba(0,0,0,.25),inset 0 0 0 2px #e9b949;
+    animation:df-swing 3.2s ease-in-out infinite alternate}
+  .doufang span{transform:rotate(-45deg)}
+  .doufang:last-child{animation-delay:-1.6s}
+  @keyframes df-swing{from{transform:rotate(41deg)}to{transform:rotate(49deg)}}
+  .web{position:absolute;left:0;top:0;overflow:visible}
+  .web path{stroke:var(--muted);stroke-width:1;opacity:.75}
+  .spider{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;
+    animation:spider-drop 7s ease-in-out infinite}
+  .spider i{display:block;width:1px;height:var(--drop);background:var(--muted);opacity:.8}
+  .spider svg{display:block;margin-top:-2px;fill:var(--ink);overflow:visible}
+  .spider .legs path{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linecap:round}
+  @keyframes spider-drop{0%,15%{transform:translateY(calc(var(--drop) * -.85))}40%,70%{transform:translateY(0)}
+    55%{transform:translateY(calc(var(--drop) * -.12))}100%{transform:translateY(calc(var(--drop) * -.85))}}
+  .turkey{position:absolute;line-height:1;display:inline-block;transform-origin:50% 100%;
+    animation:turkey-nod 4s ease-in-out infinite}
+  @keyframes turkey-nod{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-8deg)}}
+  @media (prefers-reduced-motion: reduce){.doufang,.ny-stamp,.spider,.turkey{animation:none}}
+</style>
