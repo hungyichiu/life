@@ -1,21 +1,25 @@
 ---
 // 報頭拖尾：滑鼠移動噴小物，手機點一下報頭噴一個。只放在首頁。
+// 小物是十四主星的擬物小圖加上 Chris 的東西，清單在 trail-stars.ts。
+// 預覽全部小物：首頁網址加 ?trail=all，報頭下方排成一列。
 ---
 <script>
+  import { makeDeck, STARS, POJUN, MINE } from './trail-stars';
   const box = document.getElementById('masthead')!;
-  const items = ['☕', '📚', '🎮', '✏️', '🎧', '🌙', '🧠', '📰', '🍵', '🏃', '🪴', '💡'];
+  const next = makeDeck();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hint = document.getElementById('hint');
   if (hint && matchMedia('(hover: none)').matches) hint.textContent = '↑ 點我！點我！';
 
   let last = { x: 0, y: 0 };
-  let i = 0;
   function spawn(x: number, y: number, spread: number) {
     const el = document.createElement('span');
-    el.className = 'trail';
-    el.textContent = items[i++ % items.length];
-    el.style.left = `${x - 20}px`;
-    el.style.top = `${y - 22}px`;
+    const t = next();
+    el.className = t.svg ? 'trail trail-svg' : 'trail';
+    if (t.svg) el.innerHTML = t.svg;
+    else el.textContent = t.emoji!;
+    el.style.left = `${x - 22}px`;
+    el.style.top = `${y - 24}px`;
     box.appendChild(el);
     const rot = Math.random() * 60 - 30;
     const dx = Math.random() * spread - spread / 2;
@@ -45,4 +49,18 @@
     const [x, y] = pos(e);
     spawn(x, y, 60);
   });
+
+  if (new URLSearchParams(location.search).get('trail') === 'all') {
+    const row = document.createElement('div');
+    row.className = 'trail-all';
+    for (const t of [...STARS, ...POJUN, ...MINE]) {
+      const c = document.createElement('figure');
+      c.innerHTML = t.svg ?? `<span>${t.emoji}</span>`;
+      const cap = document.createElement('figcaption');
+      cap.textContent = t.name;
+      c.appendChild(cap);
+      row.appendChild(c);
+    }
+    box.after(row);
+  }
 </script>
