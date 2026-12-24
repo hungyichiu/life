@@ -46,8 +46,12 @@ body.inner .nameplate{font-size:clamp(30px,5vw,46px);margin:4px 0 8px}
 body.inner .nameplate small{display:none}
 body.home .masthead{cursor:crosshair}
 
-.trail{position:absolute;font-size:38px;pointer-events:none;z-index:1;
+.trail{position:absolute;font-size:38px;line-height:1;pointer-events:none;z-index:1;
   will-change:transform,opacity;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.25))}
+.trail svg{display:block;width:52px;height:52px}
+.trail-all{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.trail-all figure{margin:0;width:84px;text-align:center;font-size:12px;color:var(--muted)}
+.trail-all svg{width:56px;height:56px}.trail-all span{font-size:44px;line-height:56px}
 
 /* ===== 號外（只在首頁） ===== */
 .extra{display:flex;align-items:center;gap:14px;margin:22px 0 6px;padding:10px 14px;
