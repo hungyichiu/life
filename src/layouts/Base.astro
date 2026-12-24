@@ -6,6 +6,7 @@ import RedPen from '../components/RedPen.astro';
 import ChatBot from '../components/ChatBot.astro';
 import ReporterCameo from '../components/ReporterCameo.astro';
 import Holiday from '../components/Holiday.astro';
+import Extra from '../components/Extra.astro';
 import { SITE, WEEKLY, url } from '../lib/site';
 
 interface Props {
@@ -78,6 +79,7 @@ const ogImage = new URL(customOg?.src ?? url('og-image.png'), Astro.site);
     <ReporterCameo />
     <ChatBot />
     <Holiday />
+    <Extra />
     {import.meta.env.PROD && (
       <script is:inline define:vars={{ sw: url('sw.js'), scope: url('') }}>
         // 註冊 service worker：可以安裝成 App，看過的頁面可以離線讀
