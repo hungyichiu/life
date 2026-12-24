@@ -60,6 +60,8 @@
       if (!reduce) {
         const snow = falling(drawFlake, { max: 90, area: 14000, speed: [18, 50], size: [1, 3.6] });
         shakeCap(snow.shed);
+        snowman(snow.shed);
+        snowballs(snow.shed);
       }
     } else if (fx === 'newyear') {
       onNameplate(newYearStamp);
@@ -262,6 +264,172 @@
         }
       },
     };
+  }
+
+  // ===== 小物台詞：碰到時冒一句，輪流說，說完自己消失 =====
+  // 要改台詞就改這裡
+  const LINES = {
+    snowman: ['別碰我，我今天才剛上班。', '我是臨時工，一碰就散。', '這個需求太重，我扛不住……', '我只是來實習的雪人！', '等等，截稿日也是今天？'],
+    snowmanBack: ['好了，拼回來了。', '沒事，我只是請了個短假。', '明天還要上班，先站好。'],
+    snowball: ['咻——', '本報特派雪球出發！', '我去外面採訪一下。', '接住我！', '我會回來的。'],
+  };
+  const lineAt: Record<string, number> = {};
+  function line(key: keyof typeof LINES) {
+    const list = LINES[key];
+    lineAt[key] ??= Math.floor(Math.random() * list.length);
+    return list[lineAt[key]++ % list.length];
+  }
+  function say(r: DOMRect, text: string, ms = 2200) {
+    const el = document.createElement('div');
+    el.className = 'fx-say';
+    el.textContent = text;
+    document.body.appendChild(el);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const x = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - 18));
+    el.style.left = `${x}px`;
+    el.style.top = `${Math.max(6, r.top - h - 10)}px`;
+    el.style.setProperty('--tail', `${Math.max(8, Math.min(w - 16, r.left + r.width / 2 - x - 5))}px`);
+    el.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 180, easing: 'ease-out' });
+    setTimeout(() => { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => el.remove(); }, ms);
+  }
+
+  // ===== 聖誕小玩具 =====
+  type Shed = (x0: number, x1: number, y: number, n: number) => void;
+  function tap(el: Element, fn: (e: Event) => void, hover = false) {
+    el.addEventListener('pointerdown', fn);
+    if (hover) el.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') fn(e); });
+    el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+  }
+
+  // 簡單的拋體：從 el 現在的位置飛出去，碰到畫面底部彈幾下，回傳結束的 Promise
+  function fly(el: HTMLElement, o: { vx: number; vy: number; spin: number; floor: number; bounces: number; onBounce?: (x: number, y: number) => void; maxT?: number }) {
+    return new Promise<void>((done) => {
+      let x = 0, y = 0, vx = o.vx, vy = o.vy, rot = 0, n = 0, t = 0, last = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(0.033, (now - last) / 1000);
+        last = now; t += dt;
+        vy += 1500 * dt; x += vx * dt; y += vy * dt; rot += o.spin * dt;
+        if (y > o.floor && vy > 0) {
+          y = o.floor; vy *= -0.5; vx *= 0.7; o.spin *= 0.6; n++;
+          o.onBounce?.(x, y);
+          if (n > o.bounces || Math.abs(vy) < 60) { vy = 0; vx *= 0.5; }
+        }
+        el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`;
+        if ((n > o.bounces || vy === 0) && Math.abs(vx) < 8 || t > (o.maxT ?? 3)) return done();
+        if (vy === 0) vx *= 1 - 6 * dt;
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  // 雪人：站在報頭下方的線上，一碰就散成一地，幾秒後自己拼回去
+  function snowman(shed: Shed) {
+    const head = document.getElementById('masthead');
+    const rule = head?.querySelector<HTMLElement>('.dateline');
+    if (!head || !rule) return;
+    const H = innerWidth < 600 ? 60 : 84;
+    const box = document.createElement('div');
+    box.className = 'snowman';
+    box.setAttribute('role', 'button');
+    box.setAttribute('aria-label', '雪人（碰一下會散掉）');
+    box.style.setProperty('--h', `${H}px`);
+    const part = (cls: string, svg: string, vb: string) => `<svg class="sm-part ${cls}" viewBox="${vb}">${svg}</svg>`;
+    const w = '#fdfdfb', sh = '#dfe5ec';
+    box.innerHTML = [
+      part('sm-base', `<circle cx="20" cy="20" r="19" fill="${w}" stroke="${sh}" stroke-width="2"/>`, '0 0 40 40'),
+      part('sm-mid', `<circle cx="15" cy="15" r="14" fill="${w}" stroke="${sh}" stroke-width="2"/><circle cx="15" cy="10" r="1.6" fill="#1d1a16"/><circle cx="15" cy="17" r="1.6" fill="#1d1a16"/>`, '0 0 30 30'),
+      part('sm-head', `<circle cx="11" cy="11" r="10" fill="${w}" stroke="${sh}" stroke-width="2"/><circle cx="7.5" cy="9" r="1.3" fill="#1d1a16"/><circle cx="13.5" cy="9" r="1.3" fill="#1d1a16"/><path d="M10 12 L19 14 L10 14.5Z" fill="#e8742a"/>`, '0 0 22 22'),
+      part('sm-hat', `<rect x="3" y="0" width="12" height="11" fill="#1d1a16"/><rect x="0" y="10" width="18" height="3" fill="#1d1a16"/><rect x="3" y="7.5" width="12" height="2.5" fill="#b3261e"/>`, '0 0 18 13'),
+      part('sm-scarf', `<path d="M0 3 Q12 7 24 3 L24 7 Q12 11 0 7Z M16 6 L20 6 L21 16 L17 16Z" fill="#b3261e"/>`, '0 0 24 16'),
+      part('sm-armL', `<path d="M18 9 L2 2 M7 4 L4 0 M7 4 L2 6" stroke="#6b4a2b" stroke-width="2" stroke-linecap="round" fill="none"/>`, '0 0 20 10'),
+      part('sm-armR', `<path d="M2 9 L18 2 M13 4 L16 0 M13 4 L18 6" stroke="#6b4a2b" stroke-width="2" stroke-linecap="round" fill="none"/>`, '0 0 20 10'),
+    ].join('');
+    head.appendChild(box);
+    const place = () => {
+      box.style.top = `${rule.offsetTop - H * 0.92 + 2}px`;
+      box.style.left = innerWidth < 600 ? '2px' : '3%';
+    };
+    place();
+    document.fonts?.ready.then(place);
+    addEventListener('resize', place);
+
+    let busy = false;
+    tap(box, async () => {
+      if (busy) return;
+      busy = true;
+      box.classList.add('broken');
+      const r = box.getBoundingClientRect();
+      say(r, line('snowman'));
+      shed(r.left, r.right, r.top + r.height * 0.4, 26);
+      const parts = [...box.querySelectorAll<HTMLElement>('.sm-part')];
+      await Promise.all(parts.map((el) => {
+        el.style.transition = 'none';
+        const top = el.offsetTop + el.offsetHeight;
+        return fly(el, { vx: (Math.random() - 0.5) * 420, vy: -300 - Math.random() * 380, spin: (Math.random() - 0.5) * 720,
+          floor: H - top, bounces: 2, maxT: 2.2 });
+      }));
+      await new Promise((ok) => setTimeout(ok, 1800));
+      // 自己拼回去：由下往上一塊一塊歸位
+      parts.forEach((el, i) => {
+        el.style.transition = `transform .55s cubic-bezier(.3,1.4,.5,1) ${i * 0.12}s`;
+        el.style.transform = '';
+      });
+      setTimeout(() => { say(box.getBoundingClientRect(), line('snowmanBack'), 1800); }, 1200);
+      setTimeout(() => { box.classList.remove('broken'); busy = false; }, 1500);
+    }, true);
+  }
+
+  // 雪球：放在報頭積雪上，按下去就彈飛出去，過幾秒在原處再長一顆
+  function snowballs(shed: Shed) {
+    const plate = document.querySelector<HTMLElement>('.nameplate');
+    const cap = plate?.querySelector<SVGSVGElement>('.fx-christmas');
+    if (!plate || !cap) return;
+    const layer = document.createElement('div');
+    layer.className = 'snowballs';
+    plate.appendChild(layer);
+    const spots = [0.14, 0.5, 0.83];
+    const balls = spots.map((f) => {
+      const b = document.createElement('span');
+      b.className = 'snowball';
+      b.setAttribute('role', 'button');
+      b.setAttribute('aria-label', '雪球（按一下會彈飛）');
+      b.dataset.f = String(f);
+      layer.appendChild(b);
+      return b;
+    });
+    const place = () => {
+      const fs = parseFloat(getComputedStyle(plate).fontSize);
+      const size = Math.max(14, Math.min(26, fs * 0.2));
+      const left = parseFloat(cap.style.left), top = parseFloat(cap.style.top), w = cap.width.baseVal.value;
+      for (const b of balls) {
+        b.style.width = b.style.height = `${size}px`;
+        b.style.left = `${left + w * Number(b.dataset.f) - size / 2}px`;
+        b.style.top = `${top + cap.height.baseVal.value * 0.12 - size * 0.7}px`;
+      }
+    };
+    place();
+    document.fonts?.ready.then(() => setTimeout(place, 50));
+    addEventListener('resize', () => setTimeout(place, 50));
+    for (const b of balls) {
+      tap(b, async (e) => {
+        if (b.classList.contains('gone')) return;
+        e.stopPropagation();
+        const r = b.getBoundingClientRect();
+        const fly1 = b.cloneNode() as HTMLElement;
+        fly1.className = 'snowball flying';
+        Object.assign(fly1.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        document.body.appendChild(fly1);
+        b.classList.add('gone');
+        say(r, line('snowball'), 1500);
+        const dir = r.left + r.width / 2 < innerWidth / 2 ? -1 : 1;
+        await fly(fly1, { vx: dir * (160 + Math.random() * 260) * (Math.random() < 0.25 ? -1 : 1), vy: -620 - Math.random() * 300,
+          spin: dir * 540, floor: innerHeight - r.bottom - 4, bounces: 3, maxT: 3.2,
+          onBounce: (x) => shed(r.left + x, r.left + x + r.width, innerHeight - 10, 8) });
+        fly1.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).onfinish = () => fly1.remove();
+        setTimeout(() => b.classList.remove('gone'), 4500);
+      });
+    }
   }
 
   // 摸到（滑鼠滑過）或點一下報頭，積雪抖一抖、掉一些雪下來，變薄；之後慢慢積回來
@@ -486,6 +654,27 @@
   .fx-plate{position:absolute;pointer-events:none;z-index:3;overflow:visible}
   .fx-christmas{filter:drop-shadow(0 2px 2px rgba(60,50,35,.28));transform-origin:50% 20%;transition:scale .35s ease-out}
 
+  .snowman{position:absolute;z-index:3;width:calc(var(--h)*.62);height:calc(var(--h)*.92);cursor:pointer;touch-action:manipulation}
+  .sm-part{position:absolute;display:block;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(60,50,35,.3))}
+  .sm-base{width:62%;left:19%;bottom:0}
+  .sm-mid{width:47%;left:26.5%;bottom:33%}
+  .sm-head{width:35%;left:32.5%;bottom:58%}
+  .sm-hat{width:30%;left:35%;bottom:76%}
+  .sm-scarf{width:40%;left:30%;bottom:48%}
+  .sm-armL{width:34%;left:-4%;bottom:44%}
+  .sm-armR{width:34%;right:-4%;bottom:44%}
+  .snowballs{position:absolute;inset:0;pointer-events:none}
+  .snowball{position:absolute;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:manipulation;
+    background:radial-gradient(circle at 35% 30%,#fff 0 35%,#e9eef3 75%,#d3dbe4);
+    box-shadow:0 1px 2px rgba(60,50,35,.35);transition:transform .4s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+  .snowball:hover{transform:scale(1.15)}
+  .snowball.gone{transform:scale(0);opacity:0;pointer-events:none}
+  .snowball.flying{position:fixed;z-index:36;pointer-events:none;transition:none}
+  .fx-say{position:fixed;z-index:47;pointer-events:none;width:max-content;max-width:200px;
+    font-family:"Iansui","Noto Serif TC",serif;font-size:14px;line-height:1.5;background:var(--paper);color:var(--ink);
+    border:1.5px solid var(--ink);padding:5px 10px;box-shadow:2px 2px 0 var(--hair)}
+  .fx-say::after{content:"";position:absolute;left:var(--tail);bottom:-9px;border:solid transparent;
+    border-top-color:var(--ink);border-width:8px 5px 0}
   .ny-stamp{position:absolute;width:var(--s);height:var(--s);display:flex;flex-direction:column;
     align-items:center;justify-content:center;border:3px double #b3261e;border-radius:50%;color:#b3261e;
     background:rgba(255,250,240,.35);transform:rotate(12deg);font-family:"Noto Serif TC",serif;line-height:1;
