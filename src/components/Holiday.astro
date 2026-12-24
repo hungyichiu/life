@@ -5,14 +5,22 @@
 //   農曆年 除夕–初五  ：飄梅花＋報頭春聯斗方（日期查 LUNAR 表，過了 2030 要補）
 //   萬聖節 10/30–10/31：蝙蝠飛過＋報頭蜘蛛網、垂下一隻蜘蛛
 //   感恩節 11 月第四個星期四和隔天：飄楓葉＋報頭旁一隻火雞
-// 預覽：網址加 ?fx=christmas / newyear / lunar / halloween / thanksgiving 強制開某一種，?fx=off 關掉；舊的 ?snow=1 也還能用。
+//   情人節 2/14       ：飄愛心＋報頭一箭穿心，點信封拆情書
+//   聖派翠克節 3/17   ：飄幸運草＋報頭綠帽子，點金幣罐噴金幣
+//   復活節 星期六–日  ：飄彩蛋＋報頭後面冒出兔耳朵，點彩蛋孵出小雞（日期用公式算）
+//   愚人節 4/1        ：一顆「請勿按」按鈕，按不到、按到了報頭會倒過來
+//   元宵 農曆 1/15    ：天燈往上飄＋報頭掛燈籠（點了出燈謎），點天燈放飛許願（日期查 YUANXIAO 表）
+//   清明 4/4 或 4/5   ：細雨＋報頭垂柳，點風箏放上天（日期用節氣公式算）
+// 預覽：網址加 ?fx=christmas / newyear / lunar / halloween / thanksgiving / valentine / patrick / easter / fools / yuanxiao / qingming 強制開某一種，?fx=off 關掉；舊的 ?snow=1 也還能用。
 ---
 <script>
-  type Fx = 'christmas' | 'newyear' | 'lunar' | 'halloween' | 'thanksgiving';
-  const ALL: Fx[] = ['christmas', 'newyear', 'lunar', 'halloween', 'thanksgiving'];
+  type Fx = 'christmas' | 'newyear' | 'lunar' | 'halloween' | 'thanksgiving' | 'valentine' | 'patrick' | 'easter' | 'fools' | 'yuanxiao' | 'qingming';
+  const ALL: Fx[] = ['christmas', 'newyear', 'lunar', 'halloween', 'thanksgiving', 'valentine', 'patrick', 'easter', 'fools', 'yuanxiao', 'qingming'];
 
   // 農曆初一（國曆）。除夕是前一天。
   const LUNAR: Record<number, string> = { 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
+  // 元宵（農曆 1/15）國曆日期
+  const YUANXIAO: Record<number, string> = { 2027: '02-20', 2028: '02-09', 2029: '02-27', 2030: '02-17' };
 
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
     .formatToParts(new Date());
@@ -37,6 +45,22 @@
     return diff === 0 || diff === 1;
   }
 
+  // 復活節：春分後第一個滿月之後的星期日（格里曆公式），連前一天星期六
+  function easterOn(): boolean {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    const diff = (today - Date.UTC(year, month - 1, day)) / 864e5;
+    return diff === -1 || diff === 0;
+  }
+
+  // 清明：節氣，21 世紀公式 [Y×0.2422＋4.81]－[Y/4]（Y＝年份後兩位）
+  function qingmingOn(): boolean {
+    const y = year % 100;
+    return md === `04-0${Math.floor(y * 0.2422 + 4.81) - Math.floor(y / 4)}`;
+  }
+
   function pick(): Fx | null {
     const qs = new URLSearchParams(location.search);
     const fx = qs.get('fx');
@@ -48,6 +72,12 @@
     if (lunarOn()) return 'lunar';
     if (md === '10-30' || md === '10-31') return 'halloween';
     if (thanksgivingOn()) return 'thanksgiving';
+    if (md === '02-14') return 'valentine';
+    if (md === '03-17') return 'patrick';
+    if (md === '04-01') return 'fools';
+    if (YUANXIAO[year] === md) return 'yuanxiao';
+    if (qingmingOn()) return 'qingming';
+    if (easterOn()) return 'easter';
     return null;
   }
 
@@ -75,12 +105,45 @@
     } else if (fx === 'halloween') {
       onNameplate(spiderWeb);
       if (!reduce) halloweenToys(bats());
-    } else {
+    } else if (fx === 'thanksgiving') {
       onNameplate(turkey);
       if (!reduce) {
         const leaves = falling(drawLeaf, { max: 24, area: 42000, speed: [26, 52], size: [7, 12] });
         thanksgivingToys(leaves.shed);
       }
+    } else if (fx === 'valentine') {
+      onNameplate(cupidHeart);
+      if (!reduce) {
+        const hearts = falling(drawHeart, { max: 26, area: 40000, speed: [24, 48], size: [5, 10] });
+        valentineToys(hearts.shed);
+      }
+    } else if (fx === 'patrick') {
+      onNameplate(greenHat);
+      if (!reduce) {
+        const clovers = falling(drawClover, { max: 24, area: 42000, speed: [24, 48], size: [6, 10] });
+        patrickToys(clovers.shed);
+      }
+    } else if (fx === 'easter') {
+      onNameplate(bunnyEars);
+      if (!reduce) {
+        const eggs = falling(drawEgg, { max: 20, area: 48000, speed: [24, 44], size: [6, 9] });
+        easterToys(eggs.shed);
+      }
+    } else if (fx === 'yuanxiao') {
+      onNameplate(hangingLantern);
+      if (!reduce) {
+        const sky = falling(drawSkyLantern, { max: 14, area: 70000, speed: [14, 28], size: [9, 15], up: true, sway: 0.6 });
+        yuanxiaoToys(sky.shed);
+      }
+    } else if (fx === 'qingming') {
+      onNameplate(willow);
+      if (!reduce) {
+        const rain = falling(drawRain, { max: 70, area: 18000, speed: [160, 240], size: [6, 11], sway: 0.15 });
+        qingmingToys(rain.shed);
+      }
+    } else {
+      onNameplate(() => {});
+      if (!reduce) foolsToys();
     }
   }
 
@@ -210,7 +273,7 @@
   }
 
   type Bit = { x: number; y: number; r: number; vy: number; sway: number; ph: number; rot: number; spin: number; hue: number };
-  type FallOpt = { max: number; area: number; speed: [number, number]; size: [number, number] };
+  type FallOpt = { max: number; area: number; speed: [number, number]; size: [number, number]; up?: boolean; sway?: number };
   // 滑鼠或手指的位置：飄落物經過附近會被撥開（只讀位置，不攔點擊和捲動）
   const ptr = { x: -1e4, y: -1e4 };
   const track = (x: number, y: number) => { ptr.x = x; ptr.y = y; };
@@ -229,12 +292,12 @@
     const R = 90;
     const make = (y?: number): Bit => ({
       x: Math.random() * W, y: y ?? Math.random() * H, r: o.size[0] + Math.random() * (o.size[1] - o.size[0]),
-      vy: o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]), sway: 8 + Math.random() * 18, ph: Math.random() * 6.28,
+      vy: o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]), sway: (o.sway ?? 1) * (8 + Math.random() * 18), ph: Math.random() * 6.28,
       rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 2, hue: Math.random(),
     });
     canvasLayer((ctx, dt) => {
       for (const b of bits) {
-        b.y += b.vy * dt;
+        b.y += (o.up ? -b.vy : b.vy) * dt;
         b.ph += dt * 1.2;
         b.rot += b.spin * dt;
         const x = b.x + Math.sin(b.ph) * b.sway;
@@ -247,7 +310,7 @@
         }
         b.spin *= 1 - 0.5 * dt;
         if (b.x < -20) b.x += W + 40; else if (b.x > W + 20) b.x -= W + 40;
-        if (b.y > H + 12) Object.assign(b, make(-12));
+        if (o.up ? b.y < -30 : b.y > H + 12) Object.assign(b, make(o.up ? H + 30 : -12));
         draw(ctx, b, b.x + Math.sin(b.ph) * b.sway);
       }
       if (shedBits.length) {
@@ -286,6 +349,17 @@
     spider: ['別看我，我在 debug。', '我是網路工程師。', '這張網是手刻的，沒用套件。'],
     turkey: ['今天不行，我要請假！', '我先溜了，菜單上別寫我。', '感恩節快樂，我先走一步。'],
     turkeyBack: ['風頭過了吧？', '我回來了，晚餐吃完了嗎？'],
+    loveLetter: ['情書：你今天也有準時下班嗎？', '情書：我喜歡你泡的咖啡。', '情書：讀到這裡的你，最可愛。', '情書：本報記者偷偷暗戀截稿日。', '情書：需求改了十次，我對你沒變過。'],
+    heart: ['被射中了，今天不想上班。', '邱比特說他瞄的是主管。'],
+    gold: ['金幣是假的，快樂是真的。', '恭喜發財……等等，這是愛爾蘭。', '找到彩虹盡頭了！', '這罐是記者的年終獎金。'],
+    hat: ['戴綠帽是今天的禮貌，不是那個意思。', '今天穿綠色才不會被捏。'],
+    chick: ['嗶！我出來了。', '你好，我是今天的新進員工。', '剛出生就要開會嗎？', '彩蛋找到了！'],
+    foolsRun: ['按不到吧？', '再試一次？', '我好像聽到你在嘆氣。'],
+    lantern: ['燈謎：一口咬掉牛尾巴（打一字）……答案是「告」。', '燈謎：一加一不是二（打一字）……答案是「王」。', '燈謎：千里相逢（打一字）……答案是「重」。', '燈謎：上下一體（打一字）……答案是「卡」。'],
+    skyLantern: ['願望已上傳：今年準時下班。', '願望：咖啡永遠不會沖苦。', '願望：家人平安，記者也平安。', '願望：截稿日自動延後。', '願望送出，等待老天審核中。'],
+    kite: ['風很溫柔，適合想念。', '放高一點，把心事帶遠一點。', '清明時節，記得回家吃頓飯。', '慢慢走，今天不趕稿。'],
+    willow: ['插柳迎春，祝你平安。', '雨停了就會放晴。'],
+    foolsHit: ['愚人節快樂！報紙拿反了。', '恭喜你，按了寫著請勿按的按鈕。', '這則新聞是假的，祝你今天快樂是真的。'],
   };
   const lineAt: Record<string, number> = {};
   function line(key: keyof typeof LINES) {
@@ -485,7 +559,7 @@
     }, true);
   }
   function cooldown(ms: number) {
-    let t = 0;
+    let t = -1e9;
     return () => { const n = performance.now(); if (n - t < ms) return false; t = n; return true; };
   }
 
@@ -579,6 +653,167 @@
     }, true);
   }
 
+  // 情人節：信封點開抽出一封情書；被射穿的心點了會晃
+  function valentineToys(shed: Shed) {
+    const env = onRule('envelope', 40, 54, `<svg viewBox="0 0 54 40"><rect class="ev-letter" x="7" y="6" width="40" height="28" fill="#fffdf6" stroke="#d8cfc0"/><rect x="1" y="10" width="52" height="29" rx="2" fill="#f3d7dc" stroke="#d99aa8"/><path d="M1 39 L27 22 L53 39" fill="#f7e3e7" stroke="#d99aa8"/><path class="ev-flap" d="M1 11 L27 28 L53 11 L53 10 L1 10Z" fill="#eebcc7" stroke="#d99aa8"/><path d="M27 25 c-5 -4 -5 -8 -2 -8 c1 0 2 1 2 1 c0 0 1 -1 2 -1 c3 0 3 4 -2 8z" fill="#c8102e"/></svg>`, '信封（按一下拆情書）');
+    if (env) {
+      const ok = cooldown(1800);
+      tap(env, () => {
+        if (!ok()) return;
+        const r = env.getBoundingClientRect();
+        env.classList.add('open');
+        shed(r.left, r.right, r.top, 8);
+        say(r, line('loveLetter'), 2800);
+        setTimeout(() => env.classList.remove('open'), 2200);
+      }, true);
+    }
+    const okH = cooldown(1200);
+    delegate('.cupid', (c) => {
+      if (!okH()) return;
+      c.animate([{ scale: '1' }, { scale: '1.3' }, { scale: '.95' }, { scale: '1.1' }, { scale: '1' }], { duration: 600 });
+      const r = c.getBoundingClientRect();
+      shed(r.left, r.right, r.top + r.height / 2, 10);
+      say(r, line('heart'));
+    });
+  }
+
+  // 聖派翠克節：金幣罐點了噴出幾枚金幣；綠帽子點了會掀一下
+  function patrickToys(shed: Shed) {
+    const pot = onRule('goldpot', 44, 50, `<svg viewBox="0 0 50 44"><ellipse cx="25" cy="12" rx="17" ry="6" fill="#f4c430" stroke="#b8860b"/><circle cx="18" cy="9" r="4" fill="#f9d64a" stroke="#b8860b"/><circle cx="29" cy="8" r="4" fill="#f9d64a" stroke="#b8860b"/><path d="M6 14 Q2 40 25 42 Q48 40 44 14Z" fill="#2a2420"/><rect x="4" y="12" width="42" height="5" rx="2.5" fill="#3a332c"/></svg>`, '金幣罐（按一下）');
+    if (pot) {
+      const ok = cooldown(1500);
+      tap(pot, () => {
+        if (!ok()) return;
+        const r = pot.getBoundingClientRect();
+        pot.animate([{ rotate: '0deg' }, { rotate: '-10deg' }, { rotate: '8deg' }, { rotate: '0deg' }], { duration: 400 });
+        say(r, line('gold'));
+        for (let i = 0; i < 6; i++) {
+          const c = document.createElement('span');
+          c.className = 'coin';
+          Object.assign(c.style, { left: `${r.left + r.width / 2 - 8}px`, top: `${r.top + 4}px` });
+          document.body.appendChild(c);
+          fly(c, { vx: (Math.random() - 0.5) * 380, vy: -500 - Math.random() * 300, spin: (Math.random() - 0.5) * 900,
+            floor: innerHeight - r.top - 20, bounces: 2, maxT: 2.4 }).then(() => {
+            c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).onfinish = () => c.remove();
+          });
+        }
+        shed(r.left, r.right, r.top, 6);
+      }, true);
+    }
+    const okHat = cooldown(1500);
+    delegate('.lep-hat', (h) => {
+      if (!okHat()) return;
+      h.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -40%', rotate: '-18deg', offset: 0.4 }, { translate: '0 0', rotate: '0deg' }],
+        { duration: 700, easing: 'ease-out' });
+      say(h.getBoundingClientRect(), line('hat'));
+    });
+  }
+
+  // 復活節：彩蛋點了裂開孵出小雞，過幾秒小雞縮回去（兔耳朵躲在報名後面，只看不點）
+  function easterToys(shed: Shed) {
+    const egg = onRule('egg', 50, 40, `<svg viewBox="0 0 40 50"><g class="chick"><circle cx="20" cy="22" r="10" fill="#f9d64a"/><circle cx="16.5" cy="20" r="1.4" fill="#1d1a16"/><circle cx="23.5" cy="20" r="1.4" fill="#1d1a16"/><path d="M18 24 L22 24 L20 27Z" fill="#e8742a"/><path d="M18 12 q2 -4 4 0" stroke="#f4c430" stroke-width="2" fill="none"/></g><path class="egg-top" d="M6 26 C6 8 34 8 34 26 L30 23 L26 27 L22 23 L18 27 L14 23 L10 27Z" fill="#a8d8f0" stroke="#7fb8d6"/><path class="egg-bottom" d="M6 26 L10 29 L14 25 L18 29 L22 25 L26 29 L30 25 L34 28 C34 44 6 44 6 28Z" fill="#a8d8f0" stroke="#7fb8d6"/><path d="M9 36 L31 36" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/></svg>`, '彩蛋（按一下）');
+    if (egg) {
+      const ok = cooldown(4200);
+      tap(egg, () => {
+        if (!ok()) return;
+        const r = egg.getBoundingClientRect();
+        egg.classList.add('hatch');
+        shed(r.left, r.right, r.top + r.height * 0.4, 8);
+        setTimeout(() => say(egg.getBoundingClientRect(), line('chick')), 350);
+        setTimeout(() => egg.classList.remove('hatch'), 3800);
+      }, true);
+    }
+  }
+
+  // 愚人節：「請勿按」按鈕，前幾次會跑走，真的按到了報頭倒過來幾秒
+  function foolsToys() {
+    const head = document.getElementById('masthead');
+    const btn = onRule('fools-btn', 34, 76, `<span>請勿按</span>`, '請勿按的按鈕');
+    if (!head || !btn) return;
+    let runs = 0;
+    const ok = cooldown(500);
+    const runAway = () => {
+      const hb = head.getBoundingClientRect();
+      const w = btn.offsetWidth;
+      const x = Math.random() * (hb.width - w - 20) + 10;
+      btn.style.left = `${x}px`;
+      btn.style.top = `${parseFloat(btn.style.top) - 10 + Math.random() * 20}px`;
+    };
+    const press = () => {
+      if (!ok()) return;
+      const r = btn.getBoundingClientRect();
+      if (runs < 2) {
+        runs++;
+        say(r, line('foolsRun'), 1400);
+        runAway();
+        return;
+      }
+      runs = 0;
+      btn.classList.add('pressed');
+      say(r, line('foolsHit'), 2600);
+      const plate = document.querySelector<HTMLElement>('.nameplate');
+      plate?.animate([{ rotate: '0deg' }, { rotate: '180deg', offset: 0.15 }, { rotate: '180deg', offset: 0.85 }, { rotate: '360deg' }],
+        { duration: 3200, easing: 'ease-in-out' });
+      setTimeout(() => btn.classList.remove('pressed'), 400);
+    };
+    tap(btn, press);
+    btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && runs < 2) press(); });
+  }
+
+  // 元宵：點天燈放上天、說出願望；燈籠點了出燈謎
+  function yuanxiaoToys(shed: Shed) {
+    const svg = `<svg viewBox="0 0 34 44"><path d="M3 2 L31 2 Q33 26 27 40 L7 40 Q1 26 3 2Z" fill="#f4a340"/><path d="M3 2 L31 2" stroke="#c97a1f" stroke-width="2"/><text x="17" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#b3261e" font-family="Noto Serif TC,serif">平安</text><circle cx="17" cy="40" r="3" fill="#fff3c4"/></svg>`;
+    const sl = onRule('skylantern', 46, 36, svg, '天燈（按一下放飛）');
+    if (sl) {
+      const ok = cooldown(1200);
+      tap(sl, async () => {
+        if (!ok() || sl.classList.contains('gone')) return;
+        const r = sl.getBoundingClientRect();
+        say(r, line('skyLantern'), 2600);
+        const f = sl.cloneNode(true) as HTMLElement;
+        f.className = 'fx-toy skylantern flying';
+        Object.assign(f.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        document.body.appendChild(f);
+        sl.classList.add('gone');
+        await f.animate([{ translate: '0 0', opacity: 1 }, { translate: `${(Math.random() - 0.5) * 160}px -${r.top + 80}px`, opacity: 0.2 }],
+          { duration: 4500, easing: 'ease-in' }).finished;
+        f.remove();
+        setTimeout(() => sl.classList.remove('gone'), 1200);
+      }, true);
+    }
+    const okL = cooldown(1200);
+    delegate('.hang-lantern', (l) => {
+      if (!okL()) return;
+      l.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '4deg' }, { rotate: '0deg' }], { duration: 900 });
+      say(l.getBoundingClientRect(), line('lantern'), 3600);
+    });
+  }
+
+  // 清明：風箏點了飛上天轉一圈再回來；柳枝點了會擺
+  function qingmingToys(_shed: Shed) {
+    const svg = `<svg viewBox="0 0 40 52"><path d="M20 2 L36 18 L20 36 L4 18Z" fill="#2a6f97"/><path d="M20 2 L20 36 M4 18 L36 18" stroke="#fffdf6" stroke-width="1.2"/><path d="M20 2 L36 18 L20 18Z" fill="#e8546f"/><path d="M20 36 Q16 42 22 45 Q26 48 20 52" stroke="#6b6255" stroke-width="1.2" fill="none"/><path d="M18 41 l4 2 M19 47 l4 1" stroke="#f4c430" stroke-width="2"/></svg>`;
+    const kite = onRule('kite', 52, 40, svg, '風箏（按一下放飛）');
+    if (kite) {
+      const ok = cooldown(4000);
+      tap(kite, async () => {
+        if (!ok()) return;
+        say(kite.getBoundingClientRect(), line('kite'), 2800);
+        const up = Math.min(140, kite.offsetTop + 20);
+        await kite.animate([
+          { translate: '0 0', rotate: '0deg' }, { translate: `60px -${up}px`, rotate: '12deg', offset: 0.3 },
+          { translate: `140px -${up * 0.8}px`, rotate: '-8deg', offset: 0.55 }, { translate: `90px -${up}px`, rotate: '10deg', offset: 0.8 },
+          { translate: '0 0', rotate: '0deg' },
+        ], { duration: 3600, easing: 'ease-in-out' }).finished;
+      }, true);
+    }
+    const okW = cooldown(1500);
+    delegate('.willow', (w) => {
+      if (!okW()) return;
+      w.animate([{ rotate: '0deg' }, { rotate: '6deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], { duration: 1200, easing: 'ease-in-out' });
+      say(w.getBoundingClientRect(), line('willow'));
+    });
+  }
+
   // 摸到（滑鼠滑過）或點一下報頭，積雪抖一抖、掉一些雪下來，變薄；之後慢慢積回來
   function shakeCap(shed: (x0: number, x1: number, y: number, n: number) => void) {
     const plate = document.querySelector<HTMLElement>('.nameplate');
@@ -670,6 +905,148 @@
     box.innerHTML = `<span class="turkey" style="font-size:${size}px">🦃</span>`;
     box.style.left = `${b.left + b.width + (side ? size * 0.1 : -size * 0.9)}px`;
     box.style.top = `${b.top + (side ? b.height - size * 1.25 : -size * 0.75)}px`;
+  }
+
+  // 情人節：報名右上角一顆被箭射穿的心
+  function cupidHeart(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(36, b.fs * 0.62);
+    const room = b.plate.clientWidth - (b.left + b.width);
+    box.innerHTML = `<span class="cupid" style="width:${size}px;height:${size}px"><svg viewBox="0 0 40 40"><path d="M2 30 L38 8" stroke="#6b4a2b" stroke-width="2"/><path d="M33 6 L39 7 L37 12" fill="none" stroke="#6b4a2b" stroke-width="2"/><path d="M2 30 l-1 -5 M2 30 l5 1 M5 28 l-1 -5 M5 28 l5 1" stroke="#c8102e" stroke-width="1.6"/><path d="M20 33 C6 24 6 12 14 12 C18 12 20 16 20 16 C20 16 22 12 26 12 C34 12 34 24 20 33Z" fill="#e8546f"/></svg></span>`;
+    box.style.left = `${b.left + b.width - size * (room > size * 0.7 ? 0.2 : 0.9)}px`;
+    box.style.top = `${b.top - size * (room > size * 0.7 ? 0.05 : 0.6)}px`;
+  }
+  // 聖派翠克節：報名第一個字母戴一頂綠色高帽
+  function greenHat(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(30, b.fs * 0.55);
+    box.innerHTML = `<span class="lep-hat" style="width:${size}px;height:${size * 0.8}px"><svg viewBox="0 0 40 32"><rect x="9" y="2" width="22" height="22" rx="2" fill="#1e7a3c"/><rect x="2" y="23" width="36" height="6" rx="3" fill="#18652f"/><rect x="9" y="16" width="22" height="5" fill="#1d1a16"/><rect x="17" y="15" width="7" height="7" fill="none" stroke="#e9b949" stroke-width="2"/><path d="M28 8 q3 -4 6 0 q-3 3 -6 0z M28 8 q-3 -4 0 -6" fill="#3fae5a"/></svg></span>`;
+    box.style.left = `${b.left - size * 0.15}px`;
+    box.style.top = `${b.top - size * 0.5}px`;
+  }
+  // 復活節：報名後面冒出一對兔耳朵
+  function bunnyEars(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(28, b.fs * 0.6);
+    box.innerHTML = `<span class="bunny" style="width:${size}px;height:${size * 1.1}px"><svg viewBox="0 0 30 34"><g class="ear-l"><ellipse cx="9" cy="16" rx="5" ry="15" fill="#fdfaf4" stroke="#d8cfc0"/><ellipse cx="9" cy="17" rx="2.4" ry="11" fill="#f6b8c6"/></g><g class="ear-r"><ellipse cx="21" cy="16" rx="5" ry="15" fill="#fdfaf4" stroke="#d8cfc0"/><ellipse cx="21" cy="17" rx="2.4" ry="11" fill="#f6b8c6"/></g></svg></span>`;
+    box.style.left = `${b.left + b.width * 0.62}px`;
+    box.style.top = `${b.top - size * 0.5}px`;
+  }
+
+  function drawHeart(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.rotate(Math.sin(b.rot) * 0.5);
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = b.hue < 0.4 ? '#e8546f' : b.hue < 0.75 ? '#f6a5b8' : '#c8102e';
+    const r = b.r;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.9);
+    ctx.bezierCurveTo(-r * 1.4, 0, -r * 0.9, -r * 1.1, 0, -r * 0.35);
+    ctx.bezierCurveTo(r * 0.9, -r * 1.1, r * 1.4, 0, 0, r * 0.9);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawClover(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.rotate(b.rot);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = b.hue < 0.5 ? '#2e9a4e' : '#5cbf6a';
+    const r = b.r * 0.5;
+    for (let i = 0; i < (b.hue > 0.9 ? 4 : 3); i++) {
+      ctx.save();
+      ctx.rotate((i / (b.hue > 0.9 ? 4 : 3)) * 6.283);
+      ctx.beginPath();
+      ctx.arc(-r * 0.45, -r, r * 0.62, 0, 6.283);
+      ctx.arc(r * 0.45, -r, r * 0.62, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(r * 0.6, r * 1.2, r * 0.3, r * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  const EGG = ['#f6b8c6', '#a8d8f0', '#f9e07a', '#b8e2b0', '#d6c2f0'];
+  function drawEgg(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.rotate(Math.sin(b.rot) * 0.6);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = EGG[Math.floor(b.hue * EGG.length)];
+    ctx.beginPath();
+    ctx.ellipse(0, 0, b.r * 0.75, b.r, 0, 0, 6.283);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-b.r * 0.7, -b.r * 0.1);
+    for (let i = 0; i < 5; i++) ctx.lineTo(-b.r * 0.7 + (i + 1) * b.r * 0.28, i % 2 ? -b.r * 0.1 : b.r * 0.15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 元宵：報名右邊掛一盞紅燈籠，點了出燈謎
+  function hangingLantern(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(30, b.fs * 0.5);
+    const room = b.plate.clientWidth - (b.left + b.width);
+    box.innerHTML = `<span class="hang-lantern" style="width:${size}px;height:${size * 1.6}px"><svg viewBox="0 0 30 48"><path d="M15 0 L15 8" stroke="#6b6255" stroke-width="1.2"/><rect x="10" y="7" width="10" height="4" fill="#e9b949"/><ellipse cx="15" cy="23" rx="13" ry="12" fill="#c8102e"/><path d="M15 11 Q6 23 15 35 M15 11 Q24 23 15 35" stroke="#a50d26" stroke-width="1.2" fill="none"/><text x="15" y="27" text-anchor="middle" font-size="10" font-weight="900" fill="#e9b949" font-family="Noto Serif TC,serif">謎</text><rect x="10" y="34" width="10" height="3" fill="#e9b949"/><path d="M12 37 L11 47 M15 37 L15 48 M18 37 L19 47" stroke="#e9b949" stroke-width="1.2"/></svg></span>`;
+    box.style.left = `${b.left + b.width + (room > size * 1.2 ? size * 0.2 : -size * 0.9)}px`;
+    box.style.top = `${b.top - (room > size * 1.2 ? size * 0.1 : size * 1.3)}px`;
+  }
+  // 清明：報名左上角垂下幾條柳枝
+  function willow(b: Box, el: HTMLElement | SVGSVGElement) {
+    const box = el as HTMLElement;
+    const size = Math.max(50, b.fs * 1.1);
+    const strands = [0, 1, 2, 3, 4].map((i) => {
+      const x = 6 + i * 9, len = 40 + (i % 2) * 14 + i * 4;
+      const leaves = Array.from({ length: 6 }, (_, j) => {
+        const y = 10 + j * (len / 7), lx = x + Math.sin(j) * 2;
+        return `<ellipse cx="${lx + (j % 2 ? 3 : -3)}" cy="${y}" rx="1.6" ry="4" transform="rotate(${j % 2 ? 30 : -30} ${lx} ${y})" fill="#7cae5a"/>`;
+      }).join('');
+      return `<g class="strand" style="animation-delay:${-i * 0.6}s"><path d="M${x} 0 Q${x + 3} ${len / 2} ${x} ${len}" stroke="#6a8f4a" stroke-width="1" fill="none"/>${leaves}</g>`;
+    }).join('');
+    box.innerHTML = `<span class="willow" style="width:${size}px;height:${size * 1.4}px"><svg viewBox="0 0 50 70">${strands}</svg></span>`;
+    box.style.left = `${b.left - size * 0.35}px`;
+    box.style.top = `${b.top - size * 0.3}px`;
+  }
+  function drawSkyLantern(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    const r = b.r;
+    ctx.save();
+    ctx.translate(x, b.y);
+    ctx.globalAlpha = 0.8;
+    ctx.shadowColor = 'rgba(255,170,60,.8)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = b.hue < 0.5 ? '#f4a340' : '#f7c46a';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.7, -r);
+    ctx.lineTo(r * 0.7, -r);
+    ctx.quadraticCurveTo(r * 0.75, r * 0.4, r * 0.5, r);
+    ctx.lineTo(-r * 0.5, r);
+    ctx.quadraticCurveTo(-r * 0.75, r * 0.4, -r * 0.7, -r);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath();
+    ctx.arc(0, r * 0.8, r * 0.22, 0, 6.283);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawRain(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#a8c0d0' : '#6f8796';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, b.y);
+    ctx.lineTo(x - b.r * 0.15, b.y + b.r * 1.6);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // 楓葉：簡化的五角楓，橘紅棕三色
@@ -889,5 +1266,39 @@
   .turkey{position:absolute;line-height:1;display:inline-block;transform-origin:50% 100%;
     animation:turkey-nod 4s ease-in-out infinite}
   @keyframes turkey-nod{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-8deg)}}
-  @media (prefers-reduced-motion: reduce){.doufang,.ny-stamp,.spider,.turkey{animation:none}}
+  .hang-lantern,.willow{position:absolute;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;transform-origin:50% 0}
+  .hang-lantern svg,.willow svg{display:block;width:100%;height:100%;overflow:visible}
+  .hang-lantern{animation:lantern-sway 3s ease-in-out infinite alternate}
+  @keyframes lantern-sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  .willow .strand{transform-box:fill-box;transform-origin:50% 0;animation:strand 3.4s ease-in-out infinite alternate}
+  @keyframes strand{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  .skylantern{filter:drop-shadow(0 0 6px rgba(255,170,60,.7))}
+  .skylantern.gone{opacity:0;pointer-events:none}
+  .skylantern.flying{z-index:36;pointer-events:none}
+  .kite{transform-origin:50% 70%}
+  .bunny{position:absolute;display:block;pointer-events:none}
+  .cupid,.lep-hat{position:absolute;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+  .cupid svg,.lep-hat svg,.bunny svg{display:block;width:100%;height:100%;overflow:visible}
+  .cupid{animation:cupid-beat 1.6s ease-in-out infinite}
+  @keyframes cupid-beat{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.12)}80%{transform:scale(.97)}}
+  .lep-hat{rotate:-12deg}
+  .fx-plate.fx-easter{z-index:-1}
+  .bunny .ear-l,.bunny .ear-r{transform-origin:50% 95%;transform-box:fill-box}
+  .bunny.twitch .ear-l{animation:ear .5s ease-in-out 2}
+  .bunny.twitch .ear-r{animation:ear .5s ease-in-out .15s 2 reverse}
+  @keyframes ear{50%{transform:rotate(-16deg)}}
+  .envelope .ev-letter{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+  .envelope .ev-flap{transform-origin:50% 0;transform-box:fill-box;transition:transform .3s}
+  .envelope.open .ev-flap{transform:scaleY(-1)}
+  .envelope.open .ev-letter{transform:translateY(-16px)}
+  .coin{position:fixed;z-index:36;width:16px;height:16px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#fff3b0,#f4c430 45%,#b8860b);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .egg .chick{transform:translateY(14px);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+  .egg .egg-top{transform-box:fill-box;transform-origin:0 100%;transition:transform .35s}
+  .egg.hatch .egg-top{transform:translate(-4px,-10px) rotate(-35deg)}
+  .egg.hatch .chick{transform:translateY(-4px)}
+  .fools-btn{display:flex;align-items:center;justify-content:center;background:#b3261e;color:#fff;font-weight:900;
+    border-radius:6px;box-shadow:0 3px 0 #7a1712;font-size:14px;letter-spacing:.1em;transition:left .25s,top .25s;filter:none}
+  .fools-btn.pressed{transform:translateY(3px);box-shadow:0 0 0 #7a1712}
+  @media (prefers-reduced-motion: reduce){.doufang,.ny-stamp,.spider,.turkey,.cupid,.hang-lantern,.willow .strand{animation:none}}
 </style>
