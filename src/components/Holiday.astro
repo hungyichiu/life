@@ -57,7 +57,10 @@
     document.documentElement.dataset.holiday = fx;
     if (fx === 'christmas') {
       onNameplate(snowCap);
-      if (!reduce) falling(drawFlake, { max: 90, area: 14000, speed: [18, 50], size: [1, 3.6] });
+      if (!reduce) {
+        const snow = falling(drawFlake, { max: 90, area: 14000, speed: [18, 50], size: [1, 3.6] });
+        shakeCap(snow.shed);
+      }
     } else if (fx === 'newyear') {
       onNameplate(newYearStamp);
       if (!reduce) fireworks();
@@ -200,9 +203,22 @@
 
   type Bit = { x: number; y: number; r: number; vy: number; sway: number; ph: number; rot: number; spin: number; hue: number };
   type FallOpt = { max: number; area: number; speed: [number, number]; size: [number, number] };
+  // 滑鼠或手指的位置：飄落物經過附近會被撥開（只讀位置，不攔點擊和捲動）
+  const ptr = { x: -1e4, y: -1e4 };
+  const track = (x: number, y: number) => { ptr.x = x; ptr.y = y; };
+  addEventListener('pointermove', (e) => track(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', (e) => track(e.clientX, e.clientY), { passive: true });
+  addEventListener('touchmove', (e) => track(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => track(-1e4, -1e4));
+  addEventListener('touchend', () => setTimeout(() => track(-1e4, -1e4), 300), { passive: true });
+
   function falling(draw: (ctx: CanvasRenderingContext2D, b: Bit, x: number) => void, o: FallOpt) {
     let bits: Bit[] = [];
+    // 從報頭抖下來的雪：有初速、受重力，掉出畫面就不見
+    type Bit2 = { x: number; y: number; vx: number; vy: number; r: number };
+    let shedBits: Bit2[] = [];
     let W = 0, H = 0;
+    const R = 90;
     const make = (y?: number): Bit => ({
       x: Math.random() * W, y: y ?? Math.random() * H, r: o.size[0] + Math.random() * (o.size[1] - o.size[0]),
       vy: o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]), sway: 8 + Math.random() * 18, ph: Math.random() * 6.28,
@@ -213,13 +229,62 @@
         b.y += b.vy * dt;
         b.ph += dt * 1.2;
         b.rot += b.spin * dt;
+        const x = b.x + Math.sin(b.ph) * b.sway;
+        const dx = x - ptr.x, dy = b.y - ptr.y, d = Math.hypot(dx, dy);
+        if (d < R && d > 0.1) {
+          const f = (1 - d / R) * 700 * dt;
+          b.x += (dx / d) * f;
+          b.y += (dy / d) * f * 0.5;
+          b.spin += (dx > 0 ? 1 : -1) * f * 0.05;
+        }
+        b.spin *= 1 - 0.5 * dt;
+        if (b.x < -20) b.x += W + 40; else if (b.x > W + 20) b.x -= W + 40;
         if (b.y > H + 12) Object.assign(b, make(-12));
         draw(ctx, b, b.x + Math.sin(b.ph) * b.sway);
+      }
+      if (shedBits.length) {
+        shedBits = shedBits.filter((p) => {
+          p.vy += 420 * dt; p.vx *= 1 - 0.8 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          draw(ctx, { x: p.x, y: p.y, r: p.r, vy: 0, sway: 0, ph: 0, rot: 0, spin: 0, hue: 0 }, p.x);
+          return p.y < H + 10;
+        });
       }
     }, (w, h) => {
       W = w; H = h;
       bits = Array.from({ length: Math.round(Math.min(o.max, (W * H) / o.area)) }, () => make());
     });
+    return {
+      shed(x0: number, x1: number, y: number, n: number) {
+        for (let i = 0; i < n; i++) {
+          shedBits.push({ x: x0 + Math.random() * (x1 - x0), y: y + Math.random() * 8, vx: (Math.random() - 0.5) * 90,
+            vy: -40 + Math.random() * 90, r: 1.4 + Math.random() * 2.6 });
+        }
+      },
+    };
+  }
+
+  // 摸到（滑鼠滑過）或點一下報頭，積雪抖一抖、掉一些雪下來，變薄；之後慢慢積回來
+  function shakeCap(shed: (x0: number, x1: number, y: number, n: number) => void) {
+    const plate = document.querySelector<HTMLElement>('.nameplate');
+    const cap = plate?.querySelector<SVGSVGElement>('.fx-christmas');
+    if (!plate || !cap) return;
+    let k = 1, last = 0;
+    const set = () => { cap.style.scale = `1 ${k.toFixed(3)}`; };
+    const shake = () => {
+      const now = performance.now();
+      if (now - last < 900) return;
+      last = now;
+      const r = cap.getBoundingClientRect();
+      shed(r.left + r.width * 0.03, r.right - r.width * 0.03, r.bottom - r.height * 0.3, Math.round(18 + (r.width / 30) * k));
+      k = Math.max(0.35, k * 0.8);
+      set();
+      cap.animate([{ rotate: '0deg' }, { rotate: '-1.4deg' }, { rotate: '1.1deg' }, { rotate: '-.6deg' }, { rotate: '0deg' }],
+        { duration: 450, easing: 'ease-out' });
+    };
+    plate.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') shake(); });
+    plate.addEventListener('click', shake);
+    setInterval(() => { if (k < 1 && !document.hidden) { k = Math.min(1, k + 0.015); set(); } }, 1000);
   }
 
   function drawFlake(ctx: CanvasRenderingContext2D, b: Bit, x: number) {
@@ -419,7 +484,7 @@
 <style is:global>
   .fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35}
   .fx-plate{position:absolute;pointer-events:none;z-index:3;overflow:visible}
-  .fx-christmas{filter:drop-shadow(0 2px 2px rgba(60,50,35,.28))}
+  .fx-christmas{filter:drop-shadow(0 2px 2px rgba(60,50,35,.28));transform-origin:50% 20%;transition:scale .35s ease-out}
 
   .ny-stamp{position:absolute;width:var(--s);height:var(--s);display:flex;flex-direction:column;
     align-items:center;justify-content:center;border:3px double #b3261e;border-radius:50%;color:#b3261e;
