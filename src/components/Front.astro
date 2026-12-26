@@ -1,5 +1,5 @@
 ---
-import { MIN_FOR_WALL, SECTIONS, formatDate, headlineHtml, readingMinutes, renderExcerpt, sectionOf, shortDate, url, type Entry } from '../lib/site';
+import { MIN_FOR_WALL, SECTIONS, formatDate, formatPublished, headlineHtml, readingMinutes, renderExcerpt, sectionOf, shortDate, url, type Entry } from '../lib/site';
 
 interface Props { articles: Entry[] }
 const { articles } = Astro.props;
@@ -16,7 +16,7 @@ const moodText = moodMatch ? moodMatch[2] : lead.data.mood;
   <article class="lead">
     <div class="kicker">頭條{section ? `・${section.name}` : ''}</div>
     <h2 class="headline"><a href={url(`${lead.id}/`)} set:html={headlineHtml(lead.data.title)} /></h2>
-    <div class="byline">本報特派員 Chris　｜　{formatDate(lead.data.created)}　｜　閱讀時間約 {readingMinutes(lead.body)} 分鐘</div>
+    <div class="byline">本報特派員 Chris　｜　{formatPublished(lead)}　｜　閱讀時間約 {readingMinutes(lead.body)} 分鐘</div>
     <div class="body" set:html={excerpt} />
     <a class="more" href={url(`${lead.id}/`)}>繼續閱讀 →</a>
   </article>
