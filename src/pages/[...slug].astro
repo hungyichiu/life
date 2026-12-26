@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Share from '../components/Share.astro';
-import { chineseIdOf, englishIdOf, formatDate, formatDateEn, getArticles, getEnglishArticles, headlineHtml, readingMinutes, readingMinutesEn, relatedOf, sectionOf, seriesOf, url } from '../lib/site';
+import { chineseIdOf, englishIdOf, formatDate, formatDateEn, formatPublished, formatPublishedEn, getArticles, publishedAt, getEnglishArticles, headlineHtml, readingMinutes, readingMinutesEn, relatedOf, sectionOf, seriesOf, url } from '../lib/site';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
@@ -31,15 +31,15 @@ const { Content } = await render(entry);
 const { title, description, created, tags, keywords, image, note } = entry.data;
 const section = sectionOf(entry);
 ---
-<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: created }} ogImage={image} lang={en ? 'en' : 'zh'} alternate={alternate}>
+<Base title={title} description={description} active={section?.key} issue={count} issueDate={latest.data.created} keywords={keywords} article={{ published: publishedAt(entry) ?? created }} ogImage={image} lang={en ? 'en' : 'zh'} alternate={alternate}>
   <main>
     <article class="article">
       {section && <div class="kicker">{en ? 'Reading' : section.name}{other && <a class="lang-switch" href={url(`${other}/`)} hreflang={en ? 'zh-Hant' : 'en'}>{en ? '中文版' : 'English'}</a>}</div>}
       <h1 class="headline" set:html={headlineHtml(title)} />
       {description && <p class="dek">{description}</p>}
       {en
-        ? <div class="byline">By Chris　|　{formatDateEn(created)}　|　{readingMinutesEn(entry.body)} min read</div>
-        : <div class="byline">本報特派員 Chris　｜　{formatDate(created)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>}
+        ? <div class="byline">By Chris　|　{formatPublishedEn(entry)}　|　{readingMinutesEn(entry.body)} min read</div>
+        : <div class="byline">本報特派員 Chris　｜　{formatPublished(entry)}　｜　閱讀時間約 {readingMinutes(entry.body)} 分鐘</div>}
       <Content />
       {note && <p class="ednote">{note}</p>}
       <div class="end">{en ? '— END —' : '— 完 —'}</div>

@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { markdownOptions } from './markdown-options.mjs';
+import { addedTimeFor, taipeiClock } from './published.mjs';
 
 export type Entry = CollectionEntry<'life'>;
 
@@ -122,6 +123,18 @@ export function formatDate(d: Date, weekday = false) {
   const base = `${d.getUTCFullYear()} 年 ${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`;
   return weekday ? `${base}　星期${'日一二三四五六'[d.getUTCDay()]}` : base;
 }
+/** 文章日期，查得到發布時刻就接在後面：2026 年 12 月 26 日　09:10 */
+export function formatPublished(e: Entry) {
+  const at = publishedAt(e);
+  return at ? `${formatDate(e.data.created)}　${taipeiClock(at)}` : formatDate(e.data.created);
+}
+export function formatPublishedEn(e: Entry) {
+  const at = publishedAt(e);
+  return at ? `${formatDateEn(e.data.created)}, ${taipeiClock(at)}` : formatDateEn(e.data.created);
+}
+/** 發布的真實時間點；只有日期、查不到時刻就是 undefined */
+export const publishedAt = (e: Entry): Date | undefined => e.data.published_at ?? addedTimeFor(e.filePath, e.data.created);
+
 export const shortDate = (d: Date) =>
   `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
 
