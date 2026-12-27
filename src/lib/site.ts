@@ -74,11 +74,18 @@ const isEnglish = (e: Entry) => e.data.lang === 'en';
 export const sectionOf = (e: Entry) => SECTIONS.find((s) => s.key === e.id.split('/')[0]);
 
 /** 正式文章，新的在前（各分區的 index.md 不算） */
+/** 新的在前；同一天的文章依發布時刻（有寫時刻或查得到 git 加入時間）排，晚發的在前，都沒有時刻才照檔名 */
+function newestFirst(a: Entry, b: Entry) {
+  return b.data.created.getTime() - a.data.created.getTime()
+    || (publishedAt(b)?.getTime() ?? 0) - (publishedAt(a)?.getTime() ?? 0)
+    || a.id.localeCompare(b.id);
+}
+
 export async function getArticles() {
   const all = await getCollection('life');
   return all
     .filter((e) => isLive(e) && !isIndex(e) && !isEnglish(e))
-    .sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
+    .sort(newestFirst);
 }
 
 /** 英文版文章（<分版>/en/<檔名>.md）：不進頭版、分版列表、RSS，只從中文版的切換連結進去 */
@@ -86,7 +93,7 @@ export async function getEnglishArticles() {
   const all = await getCollection('life');
   return all
     .filter((e) => isLive(e) && !isIndex(e) && isEnglish(e))
-    .sort((a, b) => b.data.created.getTime() - a.data.created.getTime() || a.id.localeCompare(b.id));
+    .sort(newestFirst);
 }
 
 /** 中文版 read/x ↔ 英文版 read/en/x */
