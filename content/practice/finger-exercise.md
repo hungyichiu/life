@@ -42,3 +42,5 @@ publish: true
    ![[finger-exercise-5-thumb-mound.webp|第 5 步示意：一手輕握，第二指節壓在另一手掌心，紅色弧形箭頭沿著拇指丘轉動]]
 
 6. 收尾伸展：五指用力張開再放鬆，次數隨意。
+
+   ![[finger-exercise-6-stretch.webp|第 6 步示意：一手五指用力張開，指尖旁畫著紅色短線表示伸展]]
