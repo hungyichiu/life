@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { SITE, getArticles, url } from '../lib/site';
+import { SITE, getArticles, publishedAt, url } from '../lib/site';
 
 export async function GET(context: APIContext) {
   const articles = await getArticles();
@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
     items: articles.map((a) => ({
       title: a.data.title,
       description: a.data.description,
-      pubDate: a.data.created,
+      pubDate: publishedAt(a) ?? a.data.created,
       link: url(`${a.id}/`),
     })),
   });
