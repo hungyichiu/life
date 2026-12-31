@@ -19,7 +19,7 @@ image: ./_assets/happy-new-year-freaks-share.jpg
 
 Freak，怪胎，聽起來不太像稱讚。
 
-但是我找不到歌名叫 Geek 的歌，那就這首吧 XD
+但是我找不到歌名叫 Geek 的歌，那就[這首](https://www.youtube.com/watch?v=H6W9A9e_y9w)吧 XD
 
 <br>
 
